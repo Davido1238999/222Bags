@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>222 Bags</title>
+<meta name="description" content="222 — תיקים סרוגים בעבודת יד של אוריה אוחיון. קטלוג דגמים וצבעים, הזמנות באינסטגרם.">
+<meta name="theme-color" content="#f6f1ea">
+<meta property="og:title" content="222 · Handmade by Oriya Ohayon">
+<meta property="og:description" content="תיקים סרוגים בעבודת יד. קטלוג דגמים וצבעים, הזמנות באינסטגרם.">
+<meta property="og:image" content="img/pouch-chocolate.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bellefair&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Heebo:wght@300;400;500&display=swap">
+<style>
+/* Layout: a fixed WebGL stage (the crochet pouch) behind the page; each section scrolls over it and moves the bag to a new pose. */
+:root {
+  --ivory: #f6f1ea;
+  --sand: #ebe1d4;
+  --linen: #d9c9b4;
+  --mocha: #7a604b;
+  --cocoa: #3a2a1f;
+  --gold: #a9844f;
+  --muted: #8a7462;
+  --line: rgba(58, 42, 31, .14);
+  --display: "Bellefair", "Cormorant Garamond", Georgia, serif;
+  --latin: "Cormorant Garamond", "Bellefair", Georgia, serif;
+  --body: "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gutter: max(20px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(20px, env(safe-area-inset-right, 0px));
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--ivory); }
+body { margin: 0; background: var(--ivory); color: var(--cocoa); font: 300 17px/1.75 var(--body); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+body.loading { overflow: hidden; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--cocoa); color: var(--ivory); }
+:focus-visible { outline: 1.5px solid var(--cocoa); outline-offset: 4px; }
+
+/* ---------- The 222 mark: three thin digits, the middle one raised and overlapping ---------- */
+.mark { display: inline-flex; direction: ltr; font-family: var(--latin); font-weight: 300; line-height: 1; }
+.mark span { display: inline-block; }
+.mark span:nth-child(2) { transform: translateY(-.2em); margin-inline: -.13em; }
+.tagline { display: block; font: italic 400 .8rem/1 var(--latin); letter-spacing: .22em; color: var(--muted); direction: ltr; }
+
+/* ---------- Fixed layers ---------- */
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; pointer-events: none; }
+.paper { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(70% 60% at 30% 40%, #fbf8f3, transparent 70%), radial-gradient(60% 50% at 85% 90%, var(--sand), transparent 70%); }
+.grain { position: fixed; inset: -50%; z-index: 60; pointer-events: none; opacity: .05; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); animation: grain 1.2s steps(6) infinite; }
+@keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-2%)} 100%{transform:translate(0,0)} }
+
+/* ---------- Cursor ---------- */
+.cursor { position: fixed; top: 0; left: 0; z-index: 90; pointer-events: none; }
+.cursor i { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid var(--cocoa); border-radius: 50%; transition: width .4s var(--ease), height .4s var(--ease), margin .4s var(--ease), background .4s, border-color .4s; }
+.cursor b { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: var(--cocoa); border-radius: 50%; }
+.cursor.hover i { width: 70px; height: 70px; margin: -35px 0 0 -35px; background: rgba(58,42,31,.08); border-color: transparent; }
+.cursor.view i { width: 92px; height: 92px; margin: -46px 0 0 -46px; background: var(--cocoa); }
+.cursor .lbl { position: absolute; transform: translate(-50%, -50%); color: var(--ivory); font-size: 13px; letter-spacing: .06em; white-space: nowrap; opacity: 0; transition: opacity .3s; }
+.cursor.view .lbl { opacity: 1; }
+@media (hover: none) { .cursor { display: none; } }
+
+/* ---------- Loader ---------- */
+.loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--ivory); }
+.loader .inner { display: grid; justify-items: center; gap: 18px; }
+.loader svg { width: min(260px, 60vw); height: auto; overflow: visible; }
+.loader path { fill: none; stroke: var(--mocha); stroke-width: 1.4; stroke-linecap: round; }
+.loader .mark { font-size: clamp(64px, 12vw, 110px); color: var(--cocoa); }
+.loader .mark span { opacity: 0; }
+
+/* ---------- Header ---------- */
+header { position: fixed; top: 0; inset-inline: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--gutter-r) 16px var(--gutter); transition: background .5s, box-shadow .5s; }
+header.scrolled { background: rgba(246, 241, 234, .85); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--line); }
+.brand { display: grid; gap: 4px; text-decoration: none; justify-items: start; }
+.brand .mark { font-size: 40px; }
+.brand .tagline { font-size: 10px; }
+nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 34px); font-size: 14px; }
+nav a { text-decoration: none; position: relative; }
+nav a:not(.pill)::after { content: ""; position: absolute; inset-inline: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
+nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+.pill { padding: 9px 18px; border: 1px solid var(--cocoa); border-radius: 999px; transition: background .4s, color .4s; }
+.pill:hover { background: var(--cocoa); color: var(--ivory); }
+@media (max-width: 760px) { nav a:not(.pill):not(.keep) { display: none; } }
+
+/* ---------- Shared ---------- */
+main { position: relative; z-index: 3; }
+section { position: relative; padding-block: 16vh 12vh; padding-left: var(--gutter); padding-right: var(--gutter-r); }
+.wrap { max-width: 1240px; margin: 0 auto; }
+.eyebrow { display: inline-flex; align-items: center; gap: 12px; font: 400 13px/1 var(--body); letter-spacing: .28em; color: var(--gold); }
+.eyebrow.latin { font: italic 400 15px/1 var(--latin); letter-spacing: .18em; direction: ltr; }
+.eyebrow::before { content: ""; width: 30px; height: 1px; background: currentColor; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(46px, 6.2vw, 92px); line-height: 1; margin-top: 18px; }
+.lead { color: var(--muted); max-width: 44ch; }
+.line { display: block; overflow: hidden; padding-bottom: .08em; }
+.line > span { display: inline-block; will-change: transform; }
+.btn { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 15px 28px; border-radius: 999px; border: 1px solid var(--cocoa); text-decoration: none; font-size: 15px; letter-spacing: .03em; overflow: hidden; isolation: isolate; background: none; cursor: pointer; transition: color .5s var(--ease); }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--cocoa); transform: translateY(101%); border-radius: inherit; transition: transform .55s var(--ease); }
+.btn:hover, .btn:focus-visible { color: var(--ivory); }
+.btn:hover::before, .btn:focus-visible::before { transform: translateY(0); }
+.btn.solid { background: var(--cocoa); color: var(--ivory); }
+.btn.solid::before { background: var(--mocha); }
+.btn svg { width: 17px; height: 17px; flex: none; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Hero ---------- */
+.hero { min-height: 100vh; display: flex; align-items: center; padding-top: 18vh; }
+.hero .wrap { width: 100%; }
+.hero .copy { position: relative; max-width: 600px; }
+.hero h1 { font-size: clamp(60px, 8.6vw, 132px); line-height: .96; margin: 22px 0 26px; }
+.hero h1 .soft { color: var(--mocha); }
+.hero .lead { font-size: 18px; margin: 0 0 36px; }
+.scrollhint { position: absolute; bottom: 4vh; inset-inline-start: var(--gutter); display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .26em; color: var(--muted); }
+.scrollhint i { position: relative; width: 1px; height: 50px; background: var(--line); overflow: hidden; }
+.scrollhint i::after { content: ""; position: absolute; inset: 0; background: var(--cocoa); animation: drip 2.2s var(--ease) infinite; }
+@keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* ---------- Marquee ---------- */
+.marquee { position: relative; z-index: 3; padding-block: 22px; border-block: 1px solid var(--line); overflow: hidden; background: rgba(246, 241, 234, .75); backdrop-filter: blur(6px); }
+.marquee .track { display: flex; width: max-content; direction: ltr; will-change: transform; }
+.marquee span { display: inline-flex; align-items: center; gap: 40px; padding-inline-end: 40px; white-space: nowrap; font: 400 clamp(30px, 4.4vw, 60px)/1 var(--display); }
+.marquee em { font: italic 300 1em/1 var(--latin); color: var(--mocha); }
+.marquee i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold); }
+
+/* ---------- Name / gematria ---------- */
+.name .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; min-height: 70vh; }
+.gem { display: flex; align-items: flex-end; gap: clamp(8px, 1.6vw, 22px); margin: 46px 0 10px; flex-wrap: wrap; }
+.gem .l { display: grid; justify-items: center; gap: 8px; }
+.gem .ch { font: 400 clamp(60px, 8vw, 118px)/1 var(--display); }
+.gem .v { font: 400 clamp(22px, 2.2vw, 30px)/1 var(--latin); color: var(--gold); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; direction: ltr; }
+.gem .op { font: 300 clamp(24px, 3vw, 40px)/1 var(--latin); color: var(--linen); padding-bottom: 46px; }
+.sum { display: flex; align-items: baseline; gap: 22px; margin-top: 14px; padding-top: 22px; border-top: 1px solid var(--line); }
+.sum .eq { font: 300 40px/1 var(--latin); color: var(--muted); }
+.sum .mark { font-size: clamp(70px, 9vw, 130px); }
+.name blockquote { margin: 0; font: 400 clamp(26px, 2.6vw, 36px)/1.35 var(--display); }
+.name blockquote + p { color: var(--muted); margin-top: 20px; }
+.name .src { display: block; margin-top: 18px; font-size: 13px; letter-spacing: .1em; color: var(--muted); }
+
+/* ---------- Close-up gallery (pinned, slides sideways) ---------- */
+.closeup { padding: 0; background: var(--cocoa); color: var(--ivory); overflow: hidden; }
+.closeup .pin { height: 100vh; display: grid; grid-template-rows: auto 1fr; padding-block: 14vh 8vh; }
+.closeup .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; padding-inline: var(--gutter-r) var(--gutter); max-width: 1280px; width: 100%; margin: 0 auto; }
+.closeup .eyebrow { color: var(--linen); }
+.closeup h2 { color: var(--ivory); }
+.closeup .lead { color: var(--linen); margin: 0; }
+.strip { display: flex; gap: 2.4vw; align-items: center; padding-inline: 8vw; will-change: transform; min-height: 0; }
+.strip figure { position: relative; flex: none; margin: 0; height: min(58vh, 560px); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 3px; background: #2c2018; }
+.strip figure:nth-child(even) { height: min(46vh, 440px); align-self: flex-end; }
+.strip figure.wide { aspect-ratio: 6 / 5; }
+.strip img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); will-change: transform; }
+.strip figcaption { position: absolute; bottom: 12px; right: 14px; direction: rtl; font-size: 13px; letter-spacing: .06em; color: var(--ivory); text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+
+/* ---------- Process ---------- */
+.process .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.steps { position: relative; list-style: none; margin: 46px 0 0; padding: 0 46px 0 0; display: grid; gap: 54px; }
+.steps svg.thread { position: absolute; top: 0; right: 6px; height: 100%; width: 30px; overflow: visible; }
+.steps svg.thread path { fill: none; stroke: var(--mocha); stroke-width: 1.4; stroke-linecap: round; }
+.steps li { position: relative; }
+.steps li::before { content: ""; position: absolute; right: -46px; top: 10px; width: 13px; height: 13px; margin-right: 15px; border-radius: 50%; background: var(--ivory); border: 1px solid var(--mocha); }
+.steps .k { font: italic 400 18px/1 var(--latin); color: var(--gold); direction: ltr; display: block; margin-bottom: 8px; }
+.steps h3 { font-size: clamp(30px, 3vw, 42px); line-height: 1.05; }
+.steps p { margin: 8px 0 0; color: var(--muted); max-width: 40ch; }
+.steps .pack { margin-top: 18px; width: min(220px, 60%); aspect-ratio: 3/4; object-fit: cover; border-radius: 3px; }
+
+/* ---------- Color studio ---------- */
+.studio .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; min-height: 80vh; align-items: center; }
+.group-label { margin: 30px 0 12px; font-size: 13px; letter-spacing: .2em; color: var(--muted); }
+.swatches { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.swatch { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--c); box-shadow: inset 0 -6px 12px rgba(0,0,0,.25), inset 0 5px 8px rgba(255,255,255,.3), 0 0 0 1px rgba(58,42,31,.12); transition: transform .45s var(--ease); }
+.swatch::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--cocoa); opacity: 0; transform: scale(.8); transition: opacity .35s, transform .45s var(--ease); }
+.swatch:hover { transform: translateY(-3px); }
+.swatch[aria-pressed="true"]::after { opacity: 1; transform: scale(1); }
+.seg { display: inline-flex; flex-wrap: wrap; padding: 4px; border: 1px solid var(--line); border-radius: 999px; gap: 4px; }
+.seg button { border: 0; background: none; padding: 8px 18px; border-radius: 999px; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.seg button i { width: 12px; height: 12px; border-radius: 50%; background: var(--m); }
+.seg button[aria-pressed="true"] { background: var(--cocoa); color: var(--ivory); }
+.picked { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-top: 26px; }
+.picked strong { font: 400 40px/1 var(--display); }
+.picked small { color: var(--muted); font-size: 14px; }
+.drag { margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+/* ---------- Catalog ---------- */
+.catalog { background: linear-gradient(to bottom, transparent, var(--ivory) 16vh); }
+.catalog .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 30px; }
+.chip { border: 1px solid var(--line); background: none; padding: 9px 18px; border-radius: 999px; cursor: pointer; font-size: 14px; transition: background .35s, color .35s, border-color .35s; }
+.chip span { color: var(--muted); font-size: 12px; margin-inline-start: 6px; transition: color .35s; }
+.chip[aria-pressed="true"] { background: var(--cocoa); color: var(--ivory); border-color: var(--cocoa); }
+.chip[aria-pressed="true"] span { color: var(--linen); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 18px; }
+.item { display: grid; gap: 12px; text-align: start; border: 0; padding: 0; background: none; cursor: pointer; }
+.item .ph { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 3px; background: var(--sand); }
+.item img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+.item:hover img { transform: scale(1.06); }
+.item .tag { position: absolute; top: 12px; inset-inline-start: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(246,241,234,.9); font-size: 12px; letter-spacing: .04em; }
+.item .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.item h3 { font-size: 25px; line-height: 1.1; }
+.item small { color: var(--muted); font-size: 14px; }
+.item .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(58,42,31,.18); flex: none; }
+.item.hide { display: none; }
+.note { margin-top: 38px; color: var(--muted); font-size: 14px; }
+
+/* ---------- Lightbox ---------- */
+dialog.lb { width: min(980px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; border: 0; border-radius: 6px; background: var(--ivory); color: var(--cocoa); overflow: auto; }
+dialog.lb::backdrop { background: rgba(38, 27, 20, .55); backdrop-filter: blur(6px); }
+.lb .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.lb .pic { background: var(--sand); }
+.lb .pic img { width: 100%; height: 100%; max-height: 80vh; object-fit: cover; }
+.lb .txt { padding: 44px 34px; display: grid; align-content: start; gap: 14px; }
+.lb h3 { font-size: 48px; line-height: 1; }
+.lb .msg { padding: 14px 16px; border: 1px dashed var(--linen); border-radius: 4px; font-size: 15px; background: #fbf8f3; user-select: all; }
+.lb .close { position: absolute; top: 12px; left: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(246,241,234,.92); cursor: pointer; font-size: 22px; line-height: 1; }
+.lb .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+@media (max-width: 720px) { .lb .in { grid-template-columns: 1fr; } .lb .pic img { max-height: 46vh; } .lb .txt { padding: 24px 22px 30px; } .lb h3 { font-size: 38px; } }
+
+/* ---------- CTA ---------- */
+.cta { min-height: 105vh; display: grid; place-items: end center; text-align: center; padding-bottom: 14vh; }
+.cta .mark { font-size: clamp(110px, 18vw, 260px); }
+.cta .tagline { font-size: clamp(12px, 1.4vw, 16px); margin: 6px 0 30px; }
+.cta p { color: var(--muted); max-width: 40ch; margin: 0 auto 30px; }
+.cta .btns { justify-content: center; }
+footer { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 26px var(--gutter-r) calc(26px + env(safe-area-inset-bottom, 0px)) var(--gutter); border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); background: var(--ivory); }
+
+.nogl #gl { display: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .name .wrap, .process .wrap, .studio .wrap { grid-template-columns: minmax(0, 1fr); }
+  .process .wrap > :last-child, .studio .wrap > :last-child { display: none; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { align-items: flex-end; padding-bottom: 12vh; }
+  .hero .copy { padding-top: 42vh; }
+  .hero .copy::before { content: ""; position: absolute; inset: 34vh -20px -20px; z-index: -1; background: linear-gradient(to bottom, transparent, rgba(246,241,234,.92) 22%); }
+  .studio { padding-top: 52vh; }
+  .studio .panel { position: relative; background: linear-gradient(to bottom, transparent, rgba(246,241,234,.94) 60px); padding-top: 40px; }
+  .closeup .pin { padding-block: 12vh 6vh; }
+  .strip figure { height: 50vh; }
+  .strip figure:nth-child(even) { height: 40vh; }
+}
+@media (max-width: 520px) {
+  .grid { gap: 22px 12px; }
+  .item h3 { font-size: 20px; }
+  .brand .mark { font-size: 34px; }
+  .gem .op { padding-bottom: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grain, .scrollhint i::after { animation: none; }
+}
+</style>
+</head>
+<body class="loading">
+
+<div class="loader" aria-hidden="true">
+  <div class="inner">
+    <svg viewBox="0 0 260 90"><path id="yarn" d="M2 70 C 40 70, 50 20, 90 22 S 130 78, 160 60 S 170 10, 140 14 S 120 60, 170 62 S 230 30, 258 40"/></svg>
+    <div class="mark"><span>2</span><span>2</span><span>2</span></div>
+    <span class="tagline">Handmade by Oriya Ohayon</span>
+  </div>
+</div>
+
+<div class="paper" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><i></i><b></b><span class="lbl">לצפייה</span></div>
+
+<header>
+  <a class="brand" href="#top" aria-label="222 — לראש העמוד">
+    <span class="mark"><span>2</span><span>2</span><span>2</span></span>
+    <span class="tagline">Handmade by Oriya Ohayon</span>
+  </a>
+  <nav aria-label="ראשי">
+    <a href="#name">למה 222</a>
+    <a href="#process">איך זה נסרג</a>
+    <a href="#studio">צבעים</a>
+    <a class="keep" href="#catalog">קטלוג</a>
+    <a class="pill" href="https://ig.me/m/222bags_" target="_blank" rel="noopener">להזמנה</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" data-pose="hero">
+    <div class="wrap">
+      <div class="copy">
+        <span class="eyebrow latin reveal">Handmade by Oriya Ohayon</span>
+        <h1><span class="line"><span>תיקים סרוגים</span></span><span class="line"><span>ביד, <span class="soft">אחד אחד.</span></span></span></h1>
+        <p class="lead reveal">כל תיק של 222 נסרג בעבודת יד, עין אחרי עין, ומקבל שרשרת ותג 222. בוחרים דגם וצבע בקטלוג, ומשלימים את ההזמנה בהודעה באינסטגרם.</p>
+        <div class="btns reveal">
+          <a class="btn solid" href="#catalog">לקטלוג
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </a>
+          <a class="btn" href="#studio">לבחור צבע</a>
+        </div>
+      </div>
+    </div>
+    <div class="scrollhint" aria-hidden="true"><i></i>גללו</div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span>סרוג ביד <i></i> <em>Handmade by Oriya Ohayon</em> <i></i> שרשרת ותג 222 <i></i> נארז עם כרטיס תודה <i></i></span>
+      <span>סרוג ביד <i></i> <em>Handmade by Oriya Ohayon</em> <i></i> שרשרת ותג 222 <i></i> נארז עם כרטיס תודה <i></i></span>
+      <span>סרוג ביד <i></i> <em>Handmade by Oriya Ohayon</em> <i></i> שרשרת ותג 222 <i></i> נארז עם כרטיס תודה <i></i></span>
+    </div>
+  </div>
+
+  <section class="name" id="name" data-pose="name">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">מה עומד מאחורי השם</span>
+        <h2><span class="line"><span>אוריה, בגימטריה</span></span></h2>
+        <div class="gem" aria-label="א 1, ו 6, ר 200, י 10, ה 5. ביחד 222">
+          <div class="l"><span class="ch">א</span><span class="v" data-v="1">1</span></div>
+          <span class="op" aria-hidden="true">+</span>
+          <div class="l"><span class="ch">ו</span><span class="v" data-v="6">6</span></div>
+          <span class="op" aria-hidden="true">+</span>
+          <div class="l"><span class="ch">ר</span><span class="v" data-v="200">200</span></div>
+          <span class="op" aria-hidden="true">+</span>
+          <div class="l"><span class="ch">י</span><span class="v" data-v="10">10</span></div>
+          <span class="op" aria-hidden="true">+</span>
+          <div class="l"><span class="ch">ה</span><span class="v" data-v="5">5</span></div>
+        </div>
+        <div class="sum" aria-hidden="true"><span class="eq">=</span><span class="mark" id="summark"><span>2</span><span>2</span><span>2</span></span></div>
+      </div>
+      <div>
+        <blockquote>"השם 222 הוא חישוב האותיות של השם אוריה בגימטריה. מקורי, נכון?"</blockquote>
+        <p>ולמי שמכיר, 222 הוא גם מספר מלאכים שמדבר על איזון, הרמוניה ואמון בתהליך. המסר הוא שאתם במקום הנכון ובדרך הנכונה.</p>
+        <span class="src">אוריה, מתוך הפוסט "מה עומד מאחורי 222?"</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="closeup" aria-labelledby="closeupTitle">
+    <div class="pin">
+      <div class="top">
+        <div>
+          <span class="eyebrow">מקרוב</span>
+          <h2 id="closeupTitle"><span class="line"><span>כל עין נראית</span></span></h2>
+        </div>
+        <p class="lead">חוטים מבריקים, מטים ומטאליים. גללו כדי לראות את התיקים מקרוב.</p>
+      </div>
+      <div class="strip" id="strip">
+        <figure><img src="img/pouch-chocolate.webp" alt="פאוץ' סרוג בחוט חום מבריק" loading="lazy"><figcaption>פאוץ' · שוקולד מבריק</figcaption></figure>
+        <figure><img src="img/flap-gold.webp" alt="תיק דש סרוג בחוט זהב מטאלי עם לוגו 222" loading="lazy"><figcaption>תיק דש · זהב מטאלי</figcaption></figure>
+        <figure class="wide"><img src="img/woven-chocolate.webp" alt="תיק קלוע חום עם תג 222 מזהב" loading="lazy"><figcaption>קלוע · שוקולד</figcaption></figure>
+        <figure><img src="img/flap-navy-detail.webp" alt="לוגו 222 מכסף על תיק דש נייבי" loading="lazy"><figcaption>הלוגו · נייבי</figcaption></figure>
+        <figure><img src="img/frame-black.webp" alt="תיק מסגרת שחור סרוג עם שרשרת" loading="lazy"><figcaption>תיק מסגרת · שחור</figcaption></figure>
+        <figure><img src="img/woven-cream.webp" alt="תיק קלוע בצבע שמנת תלוי על סולם עץ" loading="lazy"><figcaption>קלוע · שמנת</figcaption></figure>
+        <figure class="wide"><img src="img/mini-cream.webp" alt="תיק מיני עם ידית בצבע שמנת על מצע מפוספס" loading="lazy"><figcaption>מיני ידית · שמנת</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process" data-pose="process">
+    <div class="wrap">
+      <div class="panel">
+        <span class="eyebrow">איך זה נסרג</span>
+        <h2><span class="line"><span>מכדור חוט</span></span><span class="line"><span>לתיק שלך</span></span></h2>
+        <ol class="steps">
+          <svg class="thread" viewBox="0 0 30 600" preserveAspectRatio="none" aria-hidden="true"><path d="M15 0 C 30 60, 0 120, 15 180 S 30 300, 15 360 S 0 480, 15 600"/></svg>
+          <li><span class="k">i.</span><h3>בוחרים דגם, חוט וצבע</h3><p>פאוץ', דש, קלוע, מסגרת או מיני. חוט מט, מבריק או מטאלי, בגוונים של מוקה, שמנת, שוקולד, זהב ועוד.</p></li>
+          <li><span class="k">ii.</span><h3>סורגים לאט, ביד</h3><p>כל תיק נסרג עין אחרי עין. לכן אין שני תיקים זהים לגמרי.</p></li>
+          <li><span class="k">iii.</span><h3>שרשרת, תג ואריזה</h3><p>שרשרת זהב, כסף או שחורה, לוגו 222, ושקית מתנה עם כרטיס תודה.</p><img class="pack" src="img/thumb/packaging.webp" alt="תיק נייבי סרוג ושקית מתנה לבנה של 222" loading="lazy"></li>
+        </ol>
+      </div>
+      <div></div>
+    </div>
+  </section>
+
+  <section class="studio" id="studio" data-pose="studio">
+    <div class="wrap">
+      <div class="panel">
+        <span class="eyebrow">סטודיו צבע</span>
+        <h2><span class="line"><span>בחרי חוט,</span></span><span class="line"><span>בחרי שרשרת</span></span></h2>
+        <p class="lead">נסו על הפאוץ' את הצבעים שאוריה סורגת. אפשר גם לסובב אותו.</p>
+        <p class="group-label">חוט</p>
+        <ul class="swatches" id="swatches" role="list"></ul>
+        <p class="group-label">שרשרת</p>
+        <div class="seg" role="group" aria-label="צבע שרשרת">
+          <button type="button" data-metal="gold" aria-pressed="true" style="--m:#c9a45c"><i></i>זהב</button>
+          <button type="button" data-metal="silver" aria-pressed="false" style="--m:#c7c9cc"><i></i>כסף</button>
+          <button type="button" data-metal="black" aria-pressed="false" style="--m:#3a3a3d"><i></i>שחור</button>
+        </div>
+        <div class="picked" aria-live="polite"><strong id="pickedName">מוקה</strong><small id="pickedNote">פאוץ' · שרשרת זהב</small></div>
+        <p class="drag">גררו על התיק כדי לסובב אותו.</p>
+      </div>
+      <div></div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog" data-pose="catalog">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="eyebrow">הקטלוג</span>
+          <h2><span class="line"><span>הדגמים</span></span></h2>
+        </div>
+        <p class="lead">לחצו על תיק כדי לראות אותו בגדול ולקבל הודעה מוכנה להזמנה.</p>
+      </div>
+      <div class="filters" role="group" aria-label="סינון לפי דגם" id="filters"></div>
+      <div class="grid" id="grid"></div>
+      <p class="note">כל תיק נסרג בהזמנה, ולכן הגוון והמידה יכולים להשתנות מעט מהתמונה.</p>
+    </div>
+  </section>
+
+  <section class="cta" data-pose="cta">
+    <div>
+      <span class="mark" aria-label="222"><span>2</span><span>2</span><span>2</span></span>
+      <span class="tagline">Handmade by Oriya Ohayon</span>
+      <p>הזמנות, שאלות וצבעים מיוחדים בהודעה באינסטגרם.</p>
+      <div class="btns">
+        <a class="btn solid" href="https://ig.me/m/222bags_" target="_blank" rel="noopener">לשלוח הודעה
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </a>
+        <a class="btn" href="https://www.instagram.com/222bags_/" target="_blank" rel="noopener">@222bags_</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 222 · Handmade by Oriya Ohayon</span>
+  <span>instagram.com/222bags_</span>
+</footer>
+
+<dialog class="lb" id="lb" aria-labelledby="lbTitle">
+  <div class="in">
+    <div class="pic"><img id="lbImg" alt=""></div>
+    <div class="txt">
+      <span class="eyebrow" id="lbType"></span>
+      <h3 id="lbTitle"></h3>
+      <p class="lead" id="lbDesc"></p>
+      <p class="hint">הודעה מוכנה להזמנה:</p>
+      <div class="msg" id="lbMsg"></div>
+      <div class="btns">
+        <button class="btn" type="button" id="copyBtn">להעתיק את ההודעה</button>
+        <a class="btn solid" href="https://ig.me/m/222bags_" target="_blank" rel="noopener">לשלוח לאוריה</a>
+      </div>
+    </div>
+  </div>
+  <button class="close" type="button" aria-label="סגירה" id="lbClose">×</button>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+gsap.registerPlugin(ScrollTrigger);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const touch = matchMedia("(hover: none)").matches;
+
+/* =========================================================
+   Content
+   ========================================================= */
+const YARNS = [
+  { name: "מוקה", hex: "#7d6655", shine: 0 },
+  { name: "שמנת", hex: "#e9dcc6", shine: 0 },
+  { name: "שוקולד מבריק", hex: "#5a3a22", shine: 1 },
+  { name: "זהב מטאלי", hex: "#b99567", shine: 2 },
+  { name: "אפור כסוף", hex: "#a8a7a4", shine: 1 },
+  { name: "אדום", hex: "#a3141f", shine: 0 },
+  { name: "נייבי", hex: "#1f2a4a", shine: 0 },
+  { name: "שחור", hex: "#1b1a1a", shine: 0 },
+  { name: "תכלת", hex: "#9fb4d6", shine: 1 },
+];
+const METALS = {
+  gold: { name: "שרשרת זהב", color: "#c9a45c" },
+  silver: { name: "שרשרת כסף", color: "#c7c9cc" },
+  black: { name: "שרשרת שחורה", color: "#3a3a3d" },
+};
+const TYPES = {
+  pouch: { name: "פאוץ'", desc: "פאוץ' רך עם פתח מקופל ושרשרת לכתף. נראה טוב ביד וגם על הכתף." },
+  flap: { name: "תיק דש", desc: "תיק מלבני עם דש, לוגו 222 ושרשרת ארוכה לכתף או לאלכסון." },
+  woven: { name: "תיק קלוע", desc: "תיק דש בסריגה קלועה ותפוחה, עם תג 222 ממתכת ושרשרת." },
+  frame: { name: "תיק מסגרת", desc: "תיק עם פתח מסגרת קשיח ושרשרת קצרה. נשאר פתוח כשמחפשים משהו בפנים." },
+  mini: { name: "מיני ידית", desc: "תיק קטן עם ידית קצרה סרוגה ותג 222. ליציאה קלה או לים." },
+};
+// "full" marks the original photos; the rest are cropped from Instagram previews.
+const ITEMS = [
+  { img: "pouch-chocolate", type: "pouch", color: "שוקולד מבריק", c: "#5a3a22", full: 1 },
+  { img: "flap-gold", type: "flap", color: "זהב מטאלי", c: "#b99567", full: 1 },
+  { img: "woven-cream", type: "woven", color: "שמנת", c: "#e4d8c6", full: 1 },
+  { img: "frame-black", type: "frame", color: "שחור", c: "#1b1a1a", full: 1 },
+  { img: "flap-navy", type: "flap", color: "נייבי", c: "#1f2a4a", full: 1 },
+  { img: "pouch-cream-handle", type: "pouch", color: "שמנת", c: "#e9dcc6", full: 1 },
+  { img: "mini-cream", type: "mini", color: "שמנת מבריק", c: "#efe3c8", full: 1 },
+  { img: "flap-silver", type: "flap", color: "אפור כסוף", c: "#a8a7a4", full: 1 },
+  { img: "woven-chocolate", type: "woven", color: "שוקולד", c: "#4b3426", full: 1 },
+  { img: "flap-champagne", type: "flap", color: "שמפניה מטאלי", c: "#c4a77a", full: 1 },
+  { img: "pouch-taupe", type: "pouch", color: "מוקה", c: "#7d6655" },
+  { img: "flap-taupe", type: "flap", color: "מוקה", c: "#6f5c4b" },
+  { img: "pouch-champagne", type: "pouch", color: "זהב מבריק", c: "#b99567" },
+  { img: "flap-black", type: "flap", color: "שחור", c: "#1b1a1a" },
+  { img: "pouch-white", type: "pouch", color: "לבן", c: "#f2f0ec" },
+  { img: "flap-cream", type: "flap", color: "שמנת", c: "#e4d8c6" },
+  { img: "pouch-sky", type: "pouch", color: "תכלת", c: "#9fb4d6" },
+  { img: "pouch-cream", type: "pouch", color: "שמנת", c: "#e9dcc6" },
+];
+
+/* =========================================================
+   WebGL stage: a crocheted pouch with a chain and a running thread
+   ========================================================= */
+const canvas = document.getElementById("gl");
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+} catch {
+  document.documentElement.classList.add("nogl");
+}
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0.2, 9);
+
+let bag, yarn, metal, thread, threadCount = 0;
+
+/** Crochet stitches: rows of small "V" loops drawn as a height map, turned into a normal map and a shading map. */
+function crochetMaps() {
+  const S = 512, rows = 16, cols = 16, cw = S / cols, rh = S / rows;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d");
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = "lighter";
+  for (let r = -1; r <= rows; r++) {
+    for (let k = -1; k <= cols; k++) {
+      const x = k * cw + (r % 2 ? cw / 2 : 0) + cw / 2;
+      const y = r * rh + rh / 2;
+      for (const side of [-1, 1]) {
+        g.save();
+        g.translate(x + side * cw * 0.2, y);
+        g.rotate(side * 0.55);
+        g.scale(0.42, 1);
+        const grd = g.createRadialGradient(0, 0, 0, 0, 0, rh * 0.62);
+        grd.addColorStop(0, "rgba(255,255,255,0.95)");
+        grd.addColorStop(0.6, "rgba(255,255,255,0.45)");
+        grd.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = grd;
+        g.beginPath();
+        g.arc(0, 0, rh * 0.62, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+    }
+  }
+  const h = g.getImageData(0, 0, S, S).data;
+  const H = (x, y) => h[(((y + S) % S) * S + ((x + S) % S)) * 4] / 255;
+  const mk = () => { const e = document.createElement("canvas"); e.width = e.height = S; return e; };
+  const n = mk(), sh = mk();
+  const nd = n.getContext("2d").createImageData(S, S), sd = sh.getContext("2d").createImageData(S, S);
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const dx = (H(x + 1, y) - H(x - 1, y)) * 2.2;
+      const dy = (H(x, y + 1) - H(x, y - 1)) * 2.2;
+      const len = Math.hypot(dx, dy, 1);
+      const i = (y * S + x) * 4;
+      nd.data[i] = ((-dx / len) * 0.5 + 0.5) * 255;
+      nd.data[i + 1] = ((dy / len) * 0.5 + 0.5) * 255;
+      nd.data[i + 2] = ((1 / len) * 0.5 + 0.5) * 255;
+      nd.data[i + 3] = 255;
+      const v = Math.min(1, 0.38 + H(x, y) * 0.75) * 255;
+      sd.data[i] = sd.data[i + 1] = sd.data[i + 2] = v;
+      sd.data[i + 3] = 255;
+    }
+  }
+  n.getContext("2d").putImageData(nd, 0, 0);
+  sh.getContext("2d").putImageData(sd, 0, 0);
+  const normal = new THREE.CanvasTexture(n);
+  const map = new THREE.CanvasTexture(sh);
+  map.colorSpace = THREE.SRGBColorSpace;
+  for (const t of [normal, map]) {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(6, 3.2);
+    t.anisotropy = 8;
+  }
+  return { normal, map };
+}
+
+/** The brand mark: three thin digits, the middle one raised. */
+function markTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.font = "300 170px 'Cormorant Garamond', Georgia, serif";
+  const w = g.measureText("2").width;
+  const x0 = 256 - w * 1.37;
+  g.fillText("2", x0, 200);
+  g.fillText("2", x0 + w * 0.87, 166);
+  g.fillText("2", x0 + w * 1.74, 200);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 8;
+  return t;
+}
+
+function buildPouch() {
+  const holder = new THREE.Group();
+  const group = new THREE.Group();
+  holder.add(group);
+  const { normal, map } = crochetMaps();
+  yarn = new THREE.MeshPhysicalMaterial({
+    color: YARNS[0].hex, map, normalMap: normal, normalScale: new THREE.Vector2(1.6, 1.6),
+    roughness: 0.82, metalness: 0, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color("#ffffff"),
+  });
+  metal = new THREE.MeshStandardMaterial({ color: METALS.gold.color, metalness: 1, roughness: 0.25 });
+
+  // The pouch: a sphere shaped into a soft dumpling whose top lips press together in gathered folds.
+  const geo = new THREE.SphereGeometry(1, 160, 96);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const top = Math.max(0, y);
+    const X = x * 1.42 * (1 - 0.08 * top);
+    let Y = y * 0.92;
+    let Z = z * 0.6 * (1 - 0.7 * top * top);
+    const gather = THREE.MathUtils.smoothstep(y, 0.35, 1);
+    Z += Math.sign(z) * 0.035 * Math.sin(x * 17) * gather;
+    Y += 0.03 * Math.sin(x * 9) * gather;
+    if (Y < -0.66) Y = -0.66 + (Y + 0.66) * 0.35;
+    p.setXYZ(i, X, Y, Z);
+  }
+  geo.computeVertexNormals();
+  const pouch = new THREE.Mesh(geo, yarn);
+  pouch.castShadow = pouch.receiveShadow = true;
+  group.add(pouch);
+
+  // Rolled lip along the opening.
+  const lipCurve = new THREE.CatmullRomCurve3(Array.from({ length: 24 }, (_, i) => {
+    const t = (i / 23) * 2 - 1;
+    return new THREE.Vector3(t * 1.16, 0.86 + 0.04 * Math.cos((t * Math.PI) / 2) - 0.16 * t * t, 0);
+  }));
+  const lip = new THREE.Mesh(new THREE.TubeGeometry(lipCurve, 120, 0.11, 18), yarn);
+  lip.scale.z = 1.5;
+  lip.castShadow = true;
+  group.add(lip);
+
+  // Metal 222 mark on the front, like the charm on the real bags.
+  const mark = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.64, 0.32),
+    new THREE.MeshStandardMaterial({ map: markTexture(), transparent: true, metalness: 0.9, roughness: 0.18, color: "#e9cf98", emissive: "#6b5328", emissiveMap: null, emissiveIntensity: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }),
+  );
+  mark.position.set(0, 0.05, 0.605);
+  group.add(mark);
+  document.fonts?.ready.then(() => { mark.material.map = markTexture(); mark.material.needsUpdate = true; });
+
+  // Chain strap: alternating links along an arc.
+  const chain = new THREE.Group();
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.1, 0.62, 0), new THREE.Vector3(-1.0, 1.35, 0), new THREE.Vector3(-0.55, 1.95, 0),
+    new THREE.Vector3(0, 2.12, 0), new THREE.Vector3(0.55, 1.95, 0), new THREE.Vector3(1.0, 1.35, 0), new THREE.Vector3(1.1, 0.62, 0),
+  ]);
+  const N = 64;
+  const link = new THREE.TorusGeometry(0.05, 0.013, 10, 24);
+  link.scale(1.35, 1, 1);
+  const links = new THREE.InstancedMesh(link, metal, N);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    q.setFromUnitVectors(new THREE.Vector3(1, 0, 0), curve.getTangentAt(t));
+    q2.setFromAxisAngle(new THREE.Vector3(1, 0, 0), i % 2 ? Math.PI / 2 : 0);
+    q.multiply(q2);
+    m.compose(curve.getPointAt(t), q, one);
+    links.setMatrixAt(i, m);
+  }
+  links.castShadow = true;
+  chain.add(links);
+  for (const x of [-1.1, 1.1]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 12, 32), metal);
+    ring.position.set(x, 0.58, 0);
+    ring.rotation.y = Math.PI / 2;
+    chain.add(ring);
+  }
+  group.add(chain);
+  holder.userData.chain = chain;
+
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.ShadowMaterial({ opacity: 0.12 }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = -0.7;
+  shadow.receiveShadow = true;
+  group.add(shadow);
+  group.position.y = -0.35;
+  return holder;
+}
+
+/** A loose thread that draws itself across the stage. */
+function buildThread() {
+  const seed = [[-7, -1.6, -2], [-5, 1.4, -1], [-3.4, -1.2, 0.4], [-2.4, 1.6, -0.8], [-1.2, -0.4, 0.8], [-0.4, 1.8, 0.2], [0.6, 0.2, 1.0], [1.8, 1.4, -0.4], [3, -0.8, 0.2], [4.6, 1.2, -1.2], [7, -0.4, -2]];
+  const curve = new THREE.CatmullRomCurve3(seed.map(([x, y, z]) => new THREE.Vector3(x, y, z)), false, "catmullrom", 0.5);
+  const geo = new THREE.TubeGeometry(curve, 600, 0.012, 8);
+  threadCount = geo.index.count;
+  geo.setDrawRange(0, 0);
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: "#a58a6f", roughness: 0.9 }));
+}
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.6;
+  const key = new THREE.DirectionalLight("#fff1e2", 2.6);
+  key.position.set(-3, 5, 5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 8;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight("#ffe2c8", 1.4);
+  rim.position.set(4, 2, -3);
+  scene.add(rim);
+  scene.add(new THREE.HemisphereLight("#fffaf2", "#cdb9a0", 0.5));
+  bag = buildPouch();
+  scene.add(bag);
+  thread = buildThread();
+  scene.add(thread);
+}
+
+/* =========================================================
+   Poses per section (the bag sits opposite the right-aligned Hebrew text)
+   ========================================================= */
+const POSES = {
+  hero:    { x: -1.75, y: -0.05, z: 0,   rx: 0.12, ry: 0.45, rz: 0.03, s: 1.0 },
+  name:    { x: -2.5,  y: 1.7,  z: -3,   rx: 0.2,  ry: -0.7, rz: -0.05, s: 0.55 },
+  process: { x: -1.85, y: -0.2, z: 0.6,  rx: 0.25, ry: Math.PI * 2 - 0.4, rz: 0.06, s: 0.95 },
+  studio:  { x: -1.75, y: -0.2, z: 0.3,  rx: 0.14, ry: Math.PI * 2 + 0.35, rz: 0, s: 1.05 },
+  catalog: { x: 0,     y: 4.2,  z: -2.5, rx: 0.5,  ry: Math.PI * 3, rz: 0.2, s: 0.6 },
+  cta:     { x: 0,     y: 1.15, z: -1.0, rx: 0.15, ry: Math.PI * 4 + 0.3, rz: 0, s: 0.75 },
+};
+const MOBILE = {
+  hero:    { x: 0, y: 1.0,  z: -2.4, s: 0.75 },
+  name:    { x: 0, y: 6,    z: -5,   s: 0.6 },
+  process: { x: 0, y: 6,    z: -5,   s: 0.6 },
+  studio:  { x: 0, y: 1.1,  z: -2.6, s: 0.8 },
+  cta:     { x: 0, y: 1.8,  z: -3.5, s: 0.7 },
+};
+const isMobile = () => innerWidth < 900;
+const pose = (n) => (isMobile() && MOBILE[n] ? { ...POSES[n], ...MOBILE[n] } : POSES[n]);
+const state = { ...pose("hero"), intro: 0, thread: 0, drag: 0 };
+
+function buildScroll() {
+  [...document.querySelectorAll("[data-pose]")].forEach((sec, i) => {
+    if (!i) return;
+    gsap.to(state, { ...pose(sec.dataset.pose), ease: "power1.inOut", immediateRender: false,
+      scrollTrigger: { trigger: sec, start: "top bottom", end: "top 25%", scrub: 1.1 } });
+  });
+  gsap.to(state, { thread: 0, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".hero", start: "40% top", end: "bottom top", scrub: true } });
+}
+
+/* =========================================================
+   Pointer, drag-to-spin in the studio, render loop
+   ========================================================= */
+const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener("pointermove", (e) => { pointer.tx = (e.clientX / innerWidth) * 2 - 1; pointer.ty = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+
+let dragging = false, lastX = 0, spinVel = 0;
+const studio = document.getElementById("studio");
+studio.addEventListener("pointerdown", (e) => { if (e.target.closest("button, a")) return; dragging = true; lastX = e.clientX; });
+addEventListener("pointerup", () => (dragging = false));
+addEventListener("pointercancel", () => (dragging = false));
+addEventListener("pointermove", (e) => { if (!dragging) return; spinVel = (e.clientX - lastX) * 0.01; state.drag += spinVel; lastX = e.clientX; });
+
+let scrollSpin = 0, lastScroll = scrollY, velocity = 0, visible = true;
+document.addEventListener("visibilitychange", () => (visible = !document.hidden));
+const clock = new THREE.Clock();
+function frame() {
+  requestAnimationFrame(frame);
+  if (!visible) return;
+  const t = clock.getElapsedTime();
+  velocity += ((scrollY - lastScroll) - velocity) * 0.12;
+  lastScroll = scrollY;
+  pointer.x += (pointer.tx - pointer.x) * 0.05;
+  pointer.y += (pointer.ty - pointer.y) * 0.05;
+  if (!dragging) { state.drag += spinVel; spinVel *= 0.94; }
+  if (!renderer) return;
+  scrollSpin += velocity * 0.001;
+  const intro = state.intro;
+  const float = reduce ? 0 : Math.sin(t * 1.05) * 0.07;
+  bag.position.set(state.x, state.y + float - (1 - intro) * 3, state.z);
+  bag.rotation.set(state.rx + pointer.y * 0.15, state.ry + pointer.x * 0.3 + scrollSpin + state.drag + (1 - intro) * 2.6 + (reduce ? 0 : Math.sin(t * 0.45) * 0.1), state.rz);
+  bag.scale.setScalar(state.s * (0.5 + intro * 0.5));
+  bag.userData.chain.rotation.x = reduce ? 0 : Math.sin(t * 1.6) * 0.05 + THREE.MathUtils.clamp(velocity * 0.004, -0.35, 0.35);
+  thread.geometry.setDrawRange(0, Math.floor((threadCount * state.thread) / 3) * 3);
+  thread.rotation.y = pointer.x * 0.08;
+  camera.position.x = pointer.x * 0.2;
+  camera.position.y = 0.2 - pointer.y * 0.12;
+  camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
+}
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer?.setSize(innerWidth, innerHeight);
+});
+
+/* =========================================================
+   Color studio
+   ========================================================= */
+const sw = document.getElementById("swatches");
+const pickedName = document.getElementById("pickedName");
+const pickedNote = document.getElementById("pickedNote");
+let metalKey = "gold", yarnIdx = 0;
+function updatePicked(animate) {
+  pickedName.textContent = YARNS[yarnIdx].name;
+  pickedNote.textContent = `פאוץ' · ${METALS[metalKey].name}`;
+  if (animate) gsap.fromTo(pickedName, { yPercent: 50, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "expo.out" });
+}
+function setYarn(i, animate = true) {
+  yarnIdx = i;
+  const y = YARNS[i];
+  sw.querySelectorAll(".swatch").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  updatePicked(animate);
+  if (!yarn) return;
+  const to = new THREE.Color(y.hex);
+  const d = animate ? 1 : 0;
+  gsap.to(yarn.color, { r: to.r, g: to.g, b: to.b, duration: d, ease: "power3.inOut" });
+  gsap.to(yarn, { roughness: [0.82, 0.42, 0.3][y.shine], metalness: [0, 0.2, 0.75][y.shine], duration: d });
+  if (animate && !reduce) gsap.fromTo(state, { rz: -0.2 }, { rz: pose("studio").rz, duration: 1.5, ease: "elastic.out(1, .4)" });
+}
+YARNS.forEach((y, i) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<button class="swatch" type="button" style="--c:${y.hex}" aria-label="${y.name}" aria-pressed="false"></button>`;
+  li.firstChild.addEventListener("click", () => setYarn(i));
+  sw.appendChild(li);
+});
+document.querySelectorAll("[data-metal]").forEach((b) => b.addEventListener("click", () => {
+  metalKey = b.dataset.metal;
+  document.querySelectorAll("[data-metal]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  updatePicked(true);
+  if (!metal) return;
+  const c = new THREE.Color(METALS[metalKey].color);
+  gsap.to(metal.color, { r: c.r, g: c.g, b: c.b, duration: 0.8 });
+  gsap.to(metal, { roughness: metalKey === "black" ? 0.4 : 0.25, duration: 0.8 });
+}));
+
+/* =========================================================
+   Catalog: filters, cards, lightbox with a ready order message
+   ========================================================= */
+const grid = document.getElementById("grid");
+const filters = document.getElementById("filters");
+const counts = ITEMS.reduce((a, it) => ((a[it.type] = (a[it.type] || 0) + 1), a), {});
+[["all", "הכול", ITEMS.length], ...Object.entries(TYPES).map(([k, v]) => [k, v.name, counts[k] || 0])].forEach(([k, label, n], i) => {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.type = "button";
+  b.dataset.f = k;
+  b.setAttribute("aria-pressed", String(i === 0));
+  b.innerHTML = `${label}<span>${n}</span>`;
+  b.addEventListener("click", () => filterBy(k));
+  filters.appendChild(b);
+});
+ITEMS.forEach((it) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "item";
+  b.dataset.type = it.type;
+  b.dataset.view = "";
+  b.style.setProperty("--c", it.c);
+  b.innerHTML = `<div class="ph"><img src="img/thumb/${it.img}.webp" alt="${TYPES[it.type].name} סרוג בצבע ${it.color}" loading="lazy"><span class="tag">${TYPES[it.type].name}</span></div>
+    <div class="meta"><div><h3>${TYPES[it.type].name}</h3><small>${it.color}</small></div><span class="dot" aria-hidden="true"></span></div>`;
+  b.addEventListener("click", () => openItem(it));
+  grid.appendChild(b);
+});
+function filterBy(k) {
+  filters.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.f === k)));
+  const els = [...grid.children];
+  const show = els.filter((e) => k === "all" || e.dataset.type === k);
+  gsap.to(els, { opacity: 0, y: 20, duration: 0.25, ease: "power2.in", onComplete: () => {
+    els.forEach((e) => e.classList.toggle("hide", !show.includes(e)));
+    gsap.fromTo(show, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: 0.05 });
+    ScrollTrigger.refresh();
+  } });
+}
+const lb = document.getElementById("lb");
+function openItem(it) {
+  const T = TYPES[it.type];
+  const img = document.getElementById("lbImg");
+  img.src = `img/${it.img}.webp`;
+  img.alt = `${T.name} בצבע ${it.color}`;
+  document.getElementById("lbType").textContent = it.color;
+  document.getElementById("lbTitle").textContent = T.name;
+  document.getElementById("lbDesc").textContent = T.desc;
+  document.getElementById("lbMsg").textContent = `היי אוריה, ראיתי באתר ${T.name} בצבע ${it.color} ואשמח להזמין. אפשר פרטים?`;
+  document.getElementById("copyBtn").textContent = "להעתיק את ההודעה";
+  lb.showModal();
+  if (!reduce) gsap.fromTo(lb, { y: 40, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "expo.out" });
+}
+document.getElementById("lbClose").addEventListener("click", () => lb.close());
+lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+document.getElementById("copyBtn").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  const msg = document.getElementById("lbMsg");
+  try {
+    await navigator.clipboard.writeText(msg.textContent);
+    btn.textContent = "ההודעה הועתקה";
+  } catch {
+    const r = document.createRange();
+    r.selectNodeContents(msg);
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
+    btn.textContent = "ההודעה מסומנת, אפשר להעתיק";
+  }
+});
+
+/* =========================================================
+   Page motion
+   ========================================================= */
+function pageMotion() {
+  document.querySelectorAll("h2").forEach((h) => {
+    gsap.from(h.querySelectorAll(".line > span"), { yPercent: 110, rotate: 3, duration: 1.2, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: h, start: "top 88%" } });
+  });
+  gsap.utils.toArray(".lead, .name blockquote, .name blockquote + p, .name .src, .group-label, .seg, .swatches, .picked").forEach((el) => {
+    if (el.closest(".hero") || el.closest(".closeup")) return;
+    gsap.from(el, { y: 26, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%" } });
+  });
+
+  // Gematria: letters rise, values count up, then the sum lands as the 222 mark.
+  const vs = [...document.querySelectorAll(".gem .v")];
+  const tl = gsap.timeline({ scrollTrigger: { trigger: ".gem", start: "top 75%" } });
+  tl.from(".gem .ch", { yPercent: 60, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.09 })
+    .from(".gem .op", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(2)", stagger: 0.08 }, "-=.6");
+  vs.forEach((v, i) => {
+    const o = { n: 0 };
+    tl.fromTo(o, { n: 0 }, { n: +v.dataset.v, duration: 0.9, ease: "power2.out", onUpdate: () => (v.textContent = Math.round(o.n)) }, 0.35 + i * 0.12);
+  });
+  tl.from(".sum", { opacity: 0, duration: 0.4 }, "-=.1")
+    .from("#summark span", { yPercent: (i) => (i === 1 ? -120 : 120), opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.1 }, "<");
+
+  // (the close-up strip is created in pinStrip, before the pose tweens)
+}
+
+function pinStrip() {
+  // Close-up strip: pinned, slides sideways while each photo pans inside its frame.
+  const strip = document.getElementById("strip");
+  const dist = () => Math.max(0, strip.scrollWidth - innerWidth);
+  const slide = gsap.to(strip, { x: () => dist(), ease: "none",
+    scrollTrigger: { trigger: ".closeup", start: "top top", end: () => "+=" + dist(), pin: ".closeup .pin", scrub: 1, invalidateOnRefresh: true } });
+  strip.querySelectorAll("img").forEach((img) => {
+    gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: "none", scrollTrigger: { trigger: img.parentElement, containerAnimation: slide, start: "left right", end: "right left", scrub: true } });
+  });
+}
+
+function pageMotion2() {
+
+  // Process: the thread draws down the steps as you scroll.
+  const path = document.querySelector(".steps .thread path");
+  const L = path.getTotalLength();
+  gsap.set(path, { strokeDasharray: L, strokeDashoffset: L });
+  gsap.to(path, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: ".steps", start: "top 75%", end: "bottom 60%", scrub: true } });
+  gsap.utils.toArray(".steps li").forEach((li) => gsap.from(li, { x: -40, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: li, start: "top 85%" } }));
+
+  ScrollTrigger.batch(".item", { start: "top 94%", once: true, onEnter: (els) => gsap.from(els, { y: 80, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.08 }) });
+
+  // Marquee speeds up and leans with scroll velocity.
+  const track = document.querySelector(".marquee .track");
+  const loop = gsap.to(track, { xPercent: -33.333, duration: 22, ease: "none", repeat: -1 });
+  ScrollTrigger.create({ onUpdate: (self) => {
+    const v = self.getVelocity();
+    gsap.to(loop, { timeScale: 1 + Math.min(Math.abs(v) / 300, 5), duration: 0.2, overwrite: true, onComplete: () => gsap.to(loop, { timeScale: 1, duration: 1.2 }) });
+    gsap.to(track, { skewX: gsap.utils.clamp(-8, 8, v / -160), duration: 0.3, overwrite: "auto" });
+  } });
+
+  gsap.from(".cta .mark span", { yPercent: (i) => (i === 1 ? -80 : 80), opacity: 0, duration: 1.4, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".cta", start: "top 50%" } });
+
+  const header = document.querySelector("header");
+  ScrollTrigger.create({ start: 80, end: "max", onToggle: (s) => header.classList.toggle("scrolled", s.isActive) });
+}
+
+function cursor() {
+  if (touch) return;
+  const el = document.querySelector(".cursor");
+  const qx = gsap.quickTo(el, "x", { duration: 0.35, ease: "power3" });
+  const qy = gsap.quickTo(el, "y", { duration: 0.35, ease: "power3" });
+  addEventListener("pointermove", (e) => { qx(e.clientX); qy(e.clientY); }, { passive: true });
+  document.addEventListener("pointerover", (e) => {
+    const view = !!e.target.closest("[data-view]");
+    el.classList.toggle("view", view);
+    el.classList.toggle("hover", !view && !!e.target.closest("a, button"));
+  });
+  document.querySelectorAll(".btn, .pill").forEach((b) => {
+    b.addEventListener("pointermove", (e) => {
+      const r = b.getBoundingClientRect();
+      gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4 });
+    });
+    b.addEventListener("pointerleave", () => gsap.to(b, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, .4)" }));
+  });
+}
+
+function intro() {
+  const done = () => document.body.classList.remove("loading");
+  if (reduce) {
+    gsap.set(".loader", { display: "none" });
+    Object.assign(state, { intro: 1, thread: 1 });
+    done();
+    return;
+  }
+  const path = document.querySelector("#yarn");
+  const L = path.getTotalLength();
+  gsap.set(path, { strokeDasharray: L, strokeDashoffset: L });
+  gsap.timeline({ onComplete: done })
+    .to(path, { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" })
+    .set(".loader .mark span", { opacity: 1 }, 0.6)
+    .from(".loader .mark span", { yPercent: (i) => (i === 1 ? -100 : 100), duration: 1, ease: "expo.out", stagger: 0.1 }, 0.6)
+    .from(".loader .tagline", { opacity: 0, letterSpacing: "0.6em", duration: 1, ease: "expo.out" }, 0.9)
+    .to(".loader .inner", { y: -30, opacity: 0, duration: 0.6, ease: "power3.in" }, "+=.25")
+    .to(".loader", { clipPath: "inset(0 0 100% 0)", duration: 0.9, ease: "power4.inOut" })
+    .set(".loader", { display: "none" })
+    .to(state, { intro: 1, duration: 2.2, ease: "expo.out" }, "-=.7")
+    .to(state, { thread: 1, duration: 2.6, ease: "power2.inOut" }, "<")
+    .from(".hero .line > span", { yPercent: 115, rotate: 4, duration: 1.3, ease: "expo.out", stagger: 0.1 }, "<.1")
+    .from(".hero .reveal", { y: 28, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.1 }, "<.3")
+    .from("header > *", { y: -30, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.1 }, "<");
+}
+
+/* ---------- Boot ---------- */
+setYarn(0, false);
+document.fonts?.ready.finally(() => {
+  pinStrip();
+  buildScroll();
+  pageMotion();
+  pageMotion2();
+  cursor();
+  intro();
+  frame();
+});
+</script>
+</body>
+</html>
