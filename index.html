@@ -201,11 +201,23 @@ h2 { font-size: clamp(46px, 6.2vw, 92px); line-height: 1; margin-top: 18px; }
 .item small { color: var(--muted); font-size: 14px; }
 .item .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(58,42,31,.18); flex: none; }
 .item.hide { display: none; }
+.spin { background: #f7f1ec; }
+.spin-cv { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.spin.ready .spin-cv { opacity: 1; }
+.spin.ready img { opacity: 0; }
+.b360, .drag-hint { position: absolute; z-index: 2; padding: 5px 11px; border-radius: 999px; background: rgba(246,241,234,.92); font-size: 12px; letter-spacing: .04em; }
+.b360 { top: 12px; inset-inline-end: 12px; direction: ltr; }
+.lb .pic { position: relative; }
+.lbspin { position: absolute; inset: 0; background: #f7f1ec; cursor: grab; touch-action: pan-y; }
+.lbspin.grabbing { cursor: grabbing; }
+.lbspin .drag-hint { bottom: 14px; left: 50%; translate: -50% 0; white-space: nowrap; }
+.lb .pic.has-spin img { visibility: hidden; }
 .note { margin-top: 38px; color: var(--muted); font-size: 14px; }
 
 /* ---------- Lightbox ---------- */
-dialog.lb { width: min(980px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; border: 0; border-radius: 6px; background: var(--ivory); color: var(--cocoa); overflow: auto; }
-dialog.lb::backdrop { background: rgba(38, 27, 20, .55); backdrop-filter: blur(6px); }
+.lbwrap { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(38, 27, 20, .55); backdrop-filter: blur(6px); }
+.lbwrap[hidden] { display: none; }
+.lb { position: relative; width: min(980px, 100%); max-height: calc(100vh - 32px); border-radius: 6px; background: var(--ivory); color: var(--cocoa); overflow: auto; }
 .lb .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .lb .pic { background: var(--sand); }
 .lb .pic img { width: 100%; height: 100%; max-height: 80vh; object-fit: cover; }
@@ -425,7 +437,8 @@ footer { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify
   <span>instagram.com/222bags_</span>
 </footer>
 
-<dialog class="lb" id="lb" aria-labelledby="lbTitle">
+<div class="lbwrap" id="lbwrap" hidden>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1">
   <div class="in">
     <div class="pic"><img id="lbImg" alt=""></div>
     <div class="txt">
@@ -441,7 +454,8 @@ footer { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify
     </div>
   </div>
   <button class="close" type="button" aria-label="סגירה" id="lbClose">×</button>
-</dialog>
+</div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -486,6 +500,8 @@ const TYPES = {
   mini: { name: "מיני ידית", desc: "תיק קטן עם ידית קצרה סרוגה ותג 222. ליציאה קלה או לים." },
 };
 // "full" marks the original photos; the rest are cropped from Instagram previews.
+// Bags with an AI turntable: image id → number of frames in turntable/<id>/.
+const SPINS = { "pouch-chocolate": 41 };
 const ITEMS = [
   { img: "pouch-chocolate", type: "pouch", color: "שוקולד מבריק", c: "#5a3a22", full: 1 },
   { img: "flap-gold", type: "flap", color: "זהב מטאלי", c: "#b99567", full: 1 },
@@ -860,6 +876,82 @@ const counts = ITEMS.reduce((a, it) => ((a[it.type] = (a[it.type] || 0) + 1), a)
   b.addEventListener("click", () => filterBy(k));
   filters.appendChild(b);
 });
+/* ---------- 360° turntables: frames cut from an AI turntable video of the real bag ---------- */
+class Spin {
+  constructor(host, id, n, { drag = false } = {}) {
+    Object.assign(this, { host, id, n, pos: 0, vel: 0, frames: [], started: false });
+    this.cv = document.createElement("canvas");
+    this.cv.className = "spin-cv";
+    host.appendChild(this.cv);
+    this.ctx = this.cv.getContext("2d");
+    new ResizeObserver(() => this.resize()).observe(host);
+    if (drag) this.enableDrag();
+  }
+  load() {
+    if (this.started) return;
+    this.started = true;
+    // Frame 0 first, then every 4th, then the rest, so a rough spin works almost at once.
+    const order = [...Array(this.n).keys()].sort((a, b) => (a % 4 === 0 ? 0 : 1) - (b % 4 === 0 ? 0 : 1) || a - b);
+    for (const k of order) {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        if (k === 0) this.host.classList.add("ready");
+        this.draw();
+      };
+      img.src = `turntable/${this.id}/${String(k).padStart(2, "0")}.webp`;
+      this.frames[k] = img;
+    }
+  }
+  resize() {
+    const r = this.host.getBoundingClientRect();
+    const d = Math.min(devicePixelRatio, 2);
+    this.cv.width = Math.round(r.width * d);
+    this.cv.height = Math.round(r.height * d);
+    this.draw();
+  }
+  frameAt(k) {
+    for (let s = 0; s < this.n; s++) {
+      const f = this.frames[(k + s) % this.n];
+      if (f?.complete && f.naturalWidth) return f;
+    }
+    return null;
+  }
+  draw() {
+    const k = ((Math.round(this.pos) % this.n) + this.n) % this.n;
+    const img = this.frameAt(k);
+    if (!img || !this.cv.width) return;
+    const { width: W, height: H } = this.cv;
+    const s = Math.min(W / img.naturalWidth, H / img.naturalHeight) * (+this.host.dataset.scale || 1);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    this.ctx.clearRect(0, 0, W, H);
+    this.ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  set(p) { this.pos = p; this.draw(); }
+  enableDrag() {
+    let down = false, lastX = 0;
+    this.host.addEventListener("pointerdown", (e) => { down = true; lastX = e.clientX; this.vel = 0; this.host.setPointerCapture(e.pointerId); this.host.classList.add("grabbing"); });
+    this.host.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      this.vel = (-dx / this.host.clientWidth) * this.n * 1.1;
+      this.set(this.pos + this.vel);
+    });
+    const up = () => { down = false; this.host.classList.remove("grabbing"); };
+    this.host.addEventListener("pointerup", up);
+    this.host.addEventListener("pointercancel", up);
+    const tick = () => {
+      if (!this.host.isConnected) return gsap.ticker.remove(tick);
+      if (down) return;
+      if (Math.abs(this.vel) > 0.02) { this.vel *= 0.93; this.set(this.pos + this.vel); }
+      else if (this.auto) this.set(this.pos + 0.18);
+    };
+    gsap.ticker.add(tick);
+  }
+}
+const spinIO = new IntersectionObserver((entries) => entries.forEach((en) => en.isIntersecting && en.target._spin?.load()), { rootMargin: "300px" });
+
 ITEMS.forEach((it) => {
   const b = document.createElement("button");
   b.type = "button";
@@ -867,8 +959,21 @@ ITEMS.forEach((it) => {
   b.dataset.type = it.type;
   b.dataset.view = "";
   b.style.setProperty("--c", it.c);
-  b.innerHTML = `<div class="ph"><img src="img/thumb/${it.img}.webp" alt="${TYPES[it.type].name} סרוג בצבע ${it.color}" loading="lazy"><span class="tag">${TYPES[it.type].name}</span></div>
+  const n = SPINS[it.img];
+  b.innerHTML = `<div class="ph${n ? " spin" : ""}"><img src="img/thumb/${it.img}.webp" alt="${TYPES[it.type].name} סרוג בצבע ${it.color}" loading="lazy"><span class="tag">${TYPES[it.type].name}</span>${n ? '<span class="b360">360°</span>' : ""}</div>
     <div class="meta"><div><h3>${TYPES[it.type].name}</h3><small>${it.color}</small></div><span class="dot" aria-hidden="true"></span></div>`;
+  if (n) {
+    // Hover (or scrolling past, on touch screens) turns the real bag around once.
+    const ph = b.querySelector(".ph");
+    ph.dataset.scale = "1.45";
+    const sp = new Spin(ph, it.img, n);
+    ph._spin = sp;
+    spinIO.observe(ph);
+    let tw;
+    const turn = () => { tw?.kill(); tw = gsap.to(sp, { pos: Math.ceil(sp.pos / n + 0.01) * n, duration: 2.6, ease: "power2.inOut", onUpdate: () => sp.draw() }); };
+    if (touch) ScrollTrigger.create({ trigger: ph, start: "top 75%", onEnter: turn, onEnterBack: turn });
+    else ph.addEventListener("pointerenter", turn);
+  }
   b.addEventListener("click", () => openItem(it));
   grid.appendChild(b);
 });
@@ -883,21 +988,60 @@ function filterBy(k) {
   } });
 }
 const lb = document.getElementById("lb");
+const lbwrap = document.getElementById("lbwrap");
+let lastFocus = null;
 function openItem(it) {
   const T = TYPES[it.type];
   const img = document.getElementById("lbImg");
   img.src = `img/${it.img}.webp`;
   img.alt = `${T.name} בצבע ${it.color}`;
+  // Bags with a turntable open as a model you can drag around.
+  const pic = document.querySelector(".lb .pic");
+  pic.querySelector(".lbspin")?.remove();
+  pic.classList.toggle("has-spin", !!SPINS[it.img]);
+  if (SPINS[it.img]) {
+    const host = document.createElement("div");
+    host.className = "lbspin spin";
+    host.dataset.scale = "1.2";
+    host.innerHTML = '<span class="drag-hint">גררו כדי לסובב את התיק</span>';
+    pic.appendChild(host);
+    const sp = new Spin(host, it.img, SPINS[it.img], { drag: true });
+    sp.auto = !reduce;
+    sp.load();
+    host.addEventListener("pointerdown", () => (sp.auto = false), { once: true });
+  }
   document.getElementById("lbType").textContent = it.color;
   document.getElementById("lbTitle").textContent = T.name;
   document.getElementById("lbDesc").textContent = T.desc;
   document.getElementById("lbMsg").textContent = `היי אוריה, ראיתי באתר ${T.name} בצבע ${it.color} ואשמח להזמין. אפשר פרטים?`;
   document.getElementById("copyBtn").textContent = "להעתיק את ההודעה";
-  lb.showModal();
+  lbwrap.hidden = false;
+  lastFocus = document.activeElement;
+  lb.focus();
+  document.body.style.overflow = "hidden";
+  if (!reduce) gsap.fromTo(lbwrap, { opacity: 0 }, { opacity: 1, duration: 0.3 });
   if (!reduce) gsap.fromTo(lb, { y: 40, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "expo.out" });
 }
-document.getElementById("lbClose").addEventListener("click", () => lb.close());
-lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+function closeLb() {
+  lbwrap.hidden = true;
+  document.body.style.overflow = "";
+  lb.querySelector(".lbspin")?.remove();
+  lastFocus?.focus?.();
+}
+document.getElementById("lbClose").addEventListener("click", closeLb);
+lbwrap.addEventListener("click", (e) => { if (e.target === lbwrap) closeLb(); });
+addEventListener("keydown", (e) => {
+  if (lbwrap.hidden) return;
+  if (e.key === "Escape") closeLb();
+  if (e.key === "Tab") {
+    // Keep focus inside the window.
+    const f = [...lb.querySelectorAll("button, a[href]")];
+    if (!f.length) return;
+    const [first, last] = [f[0], f[f.length - 1]];
+    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  }
+});
 document.getElementById("copyBtn").addEventListener("click", async (e) => {
   const btn = e.currentTarget;
   const msg = document.getElementById("lbMsg");
