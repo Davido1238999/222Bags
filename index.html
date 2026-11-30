@@ -201,7 +201,8 @@ h2 { font-size: clamp(46px, 6.2vw, 92px); line-height: 1; margin-top: 18px; }
 .item small { color: var(--muted); font-size: 14px; }
 .item .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(58,42,31,.18); flex: none; }
 .item.hide { display: none; }
-.spin { background: #f7f1ec; }
+.spin, .item .ph.spin { background: #f7f1ec; }
+.item .tag { z-index: 2; }
 .spin-cv { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
 .spin.ready .spin-cv { opacity: 1; }
 .spin.ready img { opacity: 0; }
@@ -501,7 +502,18 @@ const TYPES = {
 };
 // "full" marks the original photos; the rest are cropped from Instagram previews.
 // Bags with an AI turntable: image id → number of frames in turntable/<id>/.
-const SPINS = { "pouch-chocolate": 41 };
+const SPINS = {
+  "pouch-chocolate": 41,
+  "flap-gold": 41,
+  "woven-cream": 41,
+  "frame-black": 41,
+  "flap-navy": 41,
+  "pouch-cream-handle": 41,
+  "mini-cream": 41,
+  "flap-silver": 41,
+  "woven-chocolate": 41,
+  "flap-champagne": 41,
+};
 const ITEMS = [
   { img: "pouch-chocolate", type: "pouch", color: "שוקולד מבריק", c: "#5a3a22", full: 1 },
   { img: "flap-gold", type: "flap", color: "זהב מטאלי", c: "#b99567", full: 1 },
@@ -918,7 +930,10 @@ class Spin {
     return null;
   }
   draw() {
-    const k = ((Math.round(this.pos) % this.n) + this.n) % this.n;
+    // Play forward then back (ping-pong): AI turntables don't always end exactly where they began.
+    const L = 2 * this.n - 2;
+    let k = ((Math.round(this.pos) % L) + L) % L;
+    if (k >= this.n) k = L - k;
     const img = this.frameAt(k);
     if (!img || !this.cv.width) return;
     const { width: W, height: H } = this.cv;
@@ -970,7 +985,7 @@ ITEMS.forEach((it) => {
     ph._spin = sp;
     spinIO.observe(ph);
     let tw;
-    const turn = () => { tw?.kill(); tw = gsap.to(sp, { pos: Math.ceil(sp.pos / n + 0.01) * n, duration: 2.6, ease: "power2.inOut", onUpdate: () => sp.draw() }); };
+    const turn = () => { tw?.kill(); tw = gsap.to(sp, { pos: Math.ceil(sp.pos / (2 * n - 2) + 0.01) * (2 * n - 2), duration: 2.6, ease: "power2.inOut", onUpdate: () => sp.draw() }); };
     if (touch) ScrollTrigger.create({ trigger: ph, start: "top 75%", onEnter: turn, onEnterBack: turn });
     else ph.addEventListener("pointerenter", turn);
   }
