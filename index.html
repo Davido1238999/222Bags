@@ -9,6 +9,8 @@
 <meta property="og:title" content="222 · Handmade by Oriya Ohayon">
 <meta property="og:description" content="תיקים סרוגים בעבודת יד ובהתאמה אישית. הזמנות באינסטגרם.">
 <meta property="og:image" content="img/pouch-chocolate.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2317110d%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Georgia,serif%27 font-size=%2730%27 fill=%27%23f3ebe1%27 text-anchor=%27middle%27%3E222%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;700;800&display=swap">
@@ -24,7 +26,8 @@
   --cocoa: #2b1f17;      /* text on light */
   --mocha: #8a6f58;
   --gold: #b8935a;
-  --muted: #8d7a69;
+  --muted: #6b5746;
+  --gold-ink: #7d5f2c;  /* gold for text on light grounds (4.8:1+) */
   --line: rgba(43, 31, 23, .12);
   --on-dark: #f3ebe1;
   --on-dark-muted: rgba(243, 235, 225, .6);
@@ -52,13 +55,12 @@ h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -.02em; text-wrap: bal
 .mark { display: inline-flex; direction: ltr; font-family: var(--latin); font-weight: 300; line-height: 1; letter-spacing: 0; }
 .mark span { display: inline-block; }
 .mark span:nth-child(2) { transform: translateY(-.2em); margin-inline: -.13em; }
-.tagline { display: block; font: italic 400 .8rem/1 var(--latin); letter-spacing: .22em; direction: ltr; }
+.tagline { display: block; font: italic 400 .8rem/1 var(--latin); letter-spacing: .14em; direction: ltr; }
 
 .wrap { max-width: 1180px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter-r); }
 .band { padding-block: 120px; }
 .band.dark { background: var(--ink); color: var(--on-dark); }
 .band.alt { background: var(--paper-2); }
-.eyebrow { display: block; font-size: 15px; font-weight: 500; color: var(--gold); margin-bottom: 10px; }
 .h-xl { font-size: clamp(44px, 7vw, 96px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; }
 .h-lg { font-size: clamp(36px, 5vw, 64px); line-height: 1.05; letter-spacing: -.03em; font-weight: 800; }
 .sub { font-size: clamp(19px, 2vw, 24px); line-height: 1.45; color: var(--muted); max-width: 40ch; margin: 18px 0 0; font-weight: 400; }
@@ -67,7 +69,7 @@ h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -.02em; text-wrap: bal
 .center .sub { margin-inline: auto; }
 .links { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 22px; font-size: 19px; }
 .center .links { justify-content: center; }
-.link { color: var(--mocha); text-decoration: none; font-weight: 500; }
+.link { color: var(--gold-ink); text-decoration: none; font-weight: 500; }
 .dark .link { color: var(--gold); }
 .link::after { content: " ‹"; }
 .link:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -75,8 +77,10 @@ h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -.02em; text-wrap: bal
 .btn:hover { transform: scale(1.03); background: #000; }
 .btn.light { background: var(--on-dark); color: var(--ink); }
 .btn.ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
-.reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Skip link ---------- */
+.skip { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); inset-inline-start: 8px; z-index: 100; padding: 10px 16px; border-radius: 12px; background: var(--cocoa); color: var(--paper); text-decoration: none; transform: translateY(-160%); transition: transform .3s var(--ease); }
+.skip:focus { transform: none; }
 
 /* ---------- Nav (glass bar) ---------- */
 .nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 60; background: rgba(248, 241, 234, .78); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); border-bottom: 1px solid var(--line); }
@@ -84,9 +88,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; gap: 16px; }
 .nav .mark { font-size: 30px; text-decoration: none; }
 .nav nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 34px); font-size: 14px; }
-.nav nav a { text-decoration: none; opacity: .85; }
+.nav nav a { text-decoration: none; opacity: .8; display: inline-flex; align-items: center; min-height: 44px; }
+.nav nav a[aria-current="true"] { opacity: 1; font-weight: 500; }
+.nav .mark { min-height: 44px; align-items: center; padding-inline: 4px; }
 .nav nav a:hover { opacity: 1; }
-.nav .pill { opacity: 1; padding: 5px 14px; border-radius: 999px; background: var(--cocoa); color: var(--paper); font-weight: 500; }
+.nav .pill { opacity: 1; min-height: 36px; padding: 0 16px; border-radius: 999px; background: var(--cocoa); color: var(--paper); font-weight: 500; }
 @media (max-width: 720px) { .nav nav a:not(.pill):not(.keep) { display: none; } }
 
 /* ---------- Reel: pinned, scroll turns the real pouch ---------- */
@@ -94,10 +100,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .reel .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .reel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .reel .intro { position: absolute; inset: 0 0 auto; padding-top: clamp(64px, 11vh, 120px); text-align: center; z-index: 2; }
+.reel .intro .hero-actions { display: flex; justify-content: center; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 26px; font-size: 18px; }
 .reel .intro .mark { font-size: clamp(92px, 15vw, 190px); color: var(--cocoa); }
 .reel .intro .tagline { margin-top: 10px; color: var(--muted); font-size: clamp(11px, 1.3vw, 15px); }
-.reel .intro .links { justify-content: center; }
-.reel .intro h1 { margin-top: 22px; font-size: clamp(26px, 3.2vw, 40px); font-weight: 700; letter-spacing: -.02em; }
+.reel .intro h1 { display: grid; justify-items: center; }
+.reel .intro h1 .line { margin-top: 22px; font-size: clamp(26px, 3.2vw, 40px); font-weight: 700; letter-spacing: -.02em; }
 .reel .cap { position: absolute; z-index: 2; max-width: 360px; opacity: 0; }
 .reel .cap b { display: block; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.08; font-weight: 800; letter-spacing: -.03em; }
 .reel .cap span { display: block; margin-top: 10px; font-size: 18px; color: var(--muted); }
@@ -122,9 +129,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .gem { display: flex; justify-content: center; align-items: flex-end; gap: clamp(10px, 2vw, 28px); margin-top: 54px; flex-wrap: wrap; direction: rtl; }
 .gem .l { display: grid; justify-items: center; gap: 10px; }
 .gem .ch { font-size: clamp(64px, 9vw, 128px); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
-.gem .v { font: 400 clamp(22px, 2.2vw, 30px)/1 var(--latin); color: var(--gold); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; direction: ltr; }
+.gem .v { font: 400 clamp(22px, 2.2vw, 30px)/1 var(--latin); color: var(--gold-ink); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; direction: ltr; }
 .gem .op { font-size: clamp(26px, 3vw, 40px); color: rgba(43,31,23,.25); padding-bottom: 50px; font-weight: 300; }
-.sum { display: flex; justify-content: center; align-items: baseline; gap: 22px; margin-top: 26px; }
+.sum { display: flex; justify-content: center; align-items: baseline; gap: 22px; margin-top: 64px; }
 .sum .eq { font: 300 44px/1 var(--latin); color: var(--muted); }
 .sum .mark { font-size: clamp(90px, 12vw, 160px); }
 .name .note { margin-top: 34px; font-size: 19px; color: var(--muted); max-width: 52ch; margin-inline: auto; }
@@ -146,24 +153,25 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .t-c { grid-column: span 2; }
 .t-d { grid-column: span 2; }
 .t-e { grid-column: span 2; }
+.t-b .big-mark { font-size: clamp(72px, 7vw, 104px); color: var(--gold); }
 .t-b .big-num { font-size: clamp(80px, 9vw, 120px); font-weight: 800; letter-spacing: -.05em; line-height: .9; color: var(--gold); }
 .fabrics-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .fabrics-list span { padding: 7px 14px; border-radius: 999px; background: var(--paper-2); font-weight: 500; font-size: 15px; }
 .tile.dark .fabrics-list span { background: rgba(255,255,255,.08); }
-.ys { font: italic 400 clamp(30px, 3vw, 42px)/1.05 var(--latin); direction: ltr; text-align: start; color: var(--gold); }
+.ys { font: italic 400 clamp(30px, 3vw, 42px)/1.05 var(--latin); direction: ltr; text-align: start; color: var(--gold-ink); }
 
 /* ---------- Lineup ---------- */
 .lineup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 60px; }
 .model { background: var(--card); border-radius: var(--radius); padding: 26px 26px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .model .viewer { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: var(--paper); overflow: hidden; cursor: grab; touch-action: pan-y; }
 .model .viewer.grabbing { cursor: grabbing; }
-.model .viewer .spin-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.model .viewer .spin-cv { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .3s var(--ease); }
 .model .viewer .drag { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); background: rgba(255,250,244,.85); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 .dots { display: flex; gap: 10px; justify-content: center; margin: 20px 0 4px; flex-wrap: wrap; }
 .dot { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--c); box-shadow: inset 0 -3px 6px rgba(0,0,0,.25), 0 0 0 1px rgba(43,31,23,.15); position: relative; }
 .dot[aria-pressed="true"]::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--cocoa); }
 .model .vname { font-size: 14px; color: var(--muted); min-height: 1.6em; }
-.model .en { font: 400 15px/1 var(--latin); letter-spacing: .24em; color: var(--gold); margin-top: 16px; direction: ltr; }
+.model .en { font: 400 15px/1 var(--latin); letter-spacing: .14em; color: var(--gold-ink); margin-top: 16px; direction: ltr; }
 .model h3 { font-size: 34px; font-weight: 800; letter-spacing: -.03em; margin-top: 6px; }
 .model .desc { color: var(--muted); font-size: 16px; margin: 10px 0 0; max-width: 30ch; }
 .model .from { margin-top: 18px; font-size: 17px; font-weight: 500; }
@@ -180,23 +188,26 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* ---------- Close-up strip (pinned, slides sideways) ---------- */
 .closeup { background: var(--ink); color: var(--on-dark); overflow: hidden; }
-.closeup .pin { height: 100vh; height: 100svh; display: grid; grid-template-rows: auto 1fr; padding-block: 13vh 8vh; }
+.closeup .pin { height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding-block: 13vh 8vh; }
 .strip { display: flex; gap: 2.4vw; align-items: center; padding-inline: 8vw; will-change: transform; min-height: 0; }
 .strip figure { position: relative; flex: none; margin: 0; height: min(58vh, 560px); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 22px; background: var(--ink-2); }
-.strip figure:nth-child(even) { height: min(46vh, 440px); align-self: flex-end; }
 .strip figure.wide { aspect-ratio: 6 / 5; }
 .strip img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); }
-.strip figcaption { position: absolute; bottom: 14px; right: 16px; font-size: 13px; color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+
+.no-gsap .strip { overflow-x: auto; scroll-snap-type: x mandatory; }
+.no-gsap .strip figure { scroll-snap-align: center; }
 
 /* ---------- Price list (compare) ---------- */
 .prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 56px; align-items: stretch; }
 .pcard { background: var(--card); border-radius: var(--radius); padding: 34px 30px; display: flex; flex-direction: column; }
-.pcard .en { font: 400 16px/1 var(--latin); letter-spacing: .24em; color: var(--gold); direction: ltr; text-align: start; }
+.pcard .en, .lb .en { display: block; text-align: right; }
+.pcard .en { font: 400 16px/1 var(--latin); letter-spacing: .14em; color: var(--gold-ink); direction: ltr; unicode-bidi: isolate; }
 .pcard h3 { font-size: 36px; font-weight: 800; letter-spacing: -.03em; margin-top: 8px; }
 .pcard ul { list-style: none; margin: 22px 0 0; padding: 0; }
+.pcard ul { flex: 1; }
 .pcard li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 18px; }
-.pcard li .sz { color: var(--muted); }
-.pcard li .sz b { color: var(--cocoa); font-weight: 700; margin-inline-end: 6px; direction: ltr; display: inline-block; }
+.pcard li .sz { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+.size { display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 6px; border-radius: 8px; background: var(--paper-2); color: var(--cocoa); font: 600 13px/1 var(--sans); font-style: normal; direction: ltr; }
 .pcard li .pr { font-weight: 700; font-variant-numeric: tabular-nums; }
 .pcard .foot { margin-top: auto; padding-top: 20px; color: var(--muted); font-size: 15px; }
 .custom { margin-top: 26px; border-radius: var(--radius); background: var(--ink); color: var(--on-dark); padding: 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
@@ -241,12 +252,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lbspin .spin-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lbspin .drag { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); background: rgba(255,250,244,.9); padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
 .lb .txt { padding: 44px 36px; display: grid; align-content: start; gap: 12px; }
-.lb .en { font: 400 15px/1 var(--latin); letter-spacing: .24em; color: var(--gold); direction: ltr; text-align: start; }
+.lb .en { font: 400 15px/1 var(--latin); letter-spacing: .14em; color: var(--gold-ink); direction: ltr; unicode-bidi: isolate; }
 .lb h3 { font-size: 40px; font-weight: 800; letter-spacing: -.03em; }
 .lb .color { color: var(--muted); }
 .lb .sizes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .lb .sizes span { padding: 8px 14px; border-radius: 12px; background: var(--paper); font-size: 15px; }
-.lb .sizes b { direction: ltr; display: inline-block; margin-inline-end: 6px; }
+.lb .sizes span { display: inline-flex; align-items: center; gap: 8px; }
+.lb .sizes .size { background: var(--card); }
 .lb .msg { padding: 14px 16px; border-radius: 14px; background: var(--paper); font-size: 15px; user-select: all; }
 .lb .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .lb .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
@@ -270,9 +282,9 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   letter-spacing: -.01em;
 }
 .h-xl, .h-lg { font-weight: 400; line-height: 1.08; letter-spacing: -.015em; }
-.reel .intro h1 { font-weight: 400; font-size: clamp(28px, 3.6vw, 46px); }
+.reel .intro h1 .line { font-weight: 400; font-size: clamp(28px, 3.6vw, 46px); }
 .reel .cap b { font-weight: 400; line-height: 1.12; }
-.story p.big { font-weight: 300; line-height: 1.35; letter-spacing: 0; }
+.story p.big { font-weight: 300; line-height: 1.42; letter-spacing: 0; }
 .gem .ch { font-weight: 300; letter-spacing: 0; }
 .tile h3, .model h3, .fab h3, .pcard h3, .lb h3 { font-weight: 500; }
 .item h3 { font-size: 21px; font-weight: 500; }
@@ -298,12 +310,12 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   .gem .op { padding-bottom: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
   .story p.big .w { opacity: 1; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#story">דלגו לתוכן</a>
 
 <header class="nav">
   <div class="wrap">
@@ -325,10 +337,8 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
     <div class="stage">
       <canvas id="reelCv" aria-hidden="true"></canvas>
       <div class="intro">
-        <span class="mark" aria-label="222"><span>2</span><span>2</span><span>2</span></span>
-        <span class="tagline">Handmade by Oriya Ohayon</span>
-        <h1>תיקים סרוגים ביד. אין שניים זהים.</h1>
-        <div class="links"><a class="link" href="#lineup">לדגמים</a><a class="link" href="#prices">למחירון</a></div>
+        <h1><span class="mark" aria-label="222"><span>2</span><span>2</span><span>2</span></span><span class="tagline">Handmade by Oriya Ohayon</span><span class="line">תיקים סרוגים ביד. אין שניים זהים.</span></h1>
+        <div class="hero-actions"><a class="btn" href="https://ig.me/m/222bags_" target="_blank" rel="noopener">להזמין באינסטגרם</a><a class="link" href="#lineup">לראות את הדגמים</a></div>
       </div>
       <div class="cap r" data-at="0.18"><b>סאטן מבריק.</b><span>חוט שתופס את האור מכל זווית.</span></div>
       <div class="cap l" data-at="0.42"><b>עין אחרי עין.</b><span>כל תיק נסרג ביד, בלי מכונה.</span></div>
@@ -341,7 +351,7 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   <!-- 2. Story -->
   <section class="band dark story" id="story">
     <div class="wrap">
-      <span class="eyebrow">הסיפור שלי</span>
+      <h2 class="h-lg">הסיפור שלי.</h2>
       <p class="big" id="storyText">הסיפור שלי מתחיל אצל סבתא שלי. הייתי יושבת לידה כשהיא סרגה כיפות לכל הנכדים, שקועה בחוט ובמסרגה. הרגשתי שיש בעולם הסריגה משהו כיף, וגם געגוע וזיכרון. החלטתי להמשיך בדרכה ולשמור לי מזכרת קטנה ממנה. אחרי ימים ולילות של סריגה ופרימה, יצרתי עבורכן את התיקים המדויקים ביותר.</p>
       <div class="sign"><span class="mark" aria-hidden="true"><span>2</span><span>2</span><span>2</span></span><span>אוריה אוחיון</span></div>
     </div>
@@ -350,8 +360,8 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   <!-- 3. The name -->
   <section class="band name center" id="name">
     <div class="wrap">
-      <span class="eyebrow">מה עומד מאחורי 222?</span>
-      <h2 class="h-lg">השם אוריה, בגימטריה.</h2>
+      <h2 class="h-lg">מה עומד מאחורי 222?</h2>
+      <p class="sub">השם אוריה, בגימטריה.</p>
       <div class="gem" aria-label="א 1, ו 6, ר 200, י 10, ה 5. ביחד 222">
         <div class="l"><span class="ch">א</span><span class="v" data-v="1">1</span></div>
         <span class="op" aria-hidden="true">+</span>
@@ -364,32 +374,32 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
         <div class="l"><span class="ch">ה</span><span class="v" data-v="5">5</span></div>
       </div>
       <div class="sum" aria-hidden="true"><span class="eq">=</span><span class="mark" id="summark"><span>2</span><span>2</span><span>2</span></span></div>
-      <p class="note reveal">ולמי שמכיר, 222 הוא גם מספר מלאכים: איזון, הרמוניה ואמון בתהליך. המסר הוא שאתם במקום הנכון ובדרך הנכונה. ואני מאוד מאמינה שאין סתם.</p>
+      <p class="note">ולמי שמכיר, 222 הוא גם מספר מלאכים: איזון, הרמוניה ואמון בתהליך. המסר הוא שאתם במקום הנכון ובדרך הנכונה. ואני מאוד מאמינה שאין סתם.</p>
     </div>
   </section>
 
   <!-- 4. Highlights -->
   <section class="band alt" id="highlights">
     <div class="wrap">
-      <h2 class="h-lg reveal">למה 222.</h2>
+      <h2 class="h-lg">למה 222.</h2>
       <div class="bento">
-        <article class="tile photo t-a reveal">
+        <article class="tile photo t-a">
           <img src="img/flap-navy-detail.webp" alt="לוגו 222 מכסף על תיק דש נייבי סרוג" loading="lazy">
           <div class="txt"><h3>הלוגו 222. רק מקדימה.</h3><p>מאחור רק סריגה נקייה, בלי תפרים ובלי חלקים מיותרים.</p></div>
         </article>
-        <article class="tile dark t-b reveal">
-          <span class="big-num">100%</span>
+        <article class="tile dark t-b">
+          <span class="mark big-mark" aria-hidden="true"><span>2</span><span>2</span><span>2</span></span>
           <div><h3>עבודת יד.</h3><p>כל תיק נסרג ביד, עין אחרי עין. לכן אין שניים זהים.</p></div>
         </article>
-        <article class="tile t-c reveal">
+        <article class="tile t-c">
           <div class="ys">Your bag,<br>your style.</div>
           <div><h3>בהתאמה אישית.</h3><p>בוחרים דגם, גודל, בד וצבע, ואוריה סורגת בדיוק אותו.</p></div>
         </article>
-        <article class="tile t-d reveal">
+        <article class="tile t-d">
           <div class="fabrics-list"><span>טריקו</span><span>מקרמה</span><span>סאטן</span></div>
           <div><h3>3 סוגי בדים.</h3><p>מט ורך, מובנה ועמיד, או מבריק ואלגנטי.</p></div>
         </article>
-        <article class="tile photo t-e reveal">
+        <article class="tile photo t-e">
           <img src="img/thumb/packaging.webp" alt="תיק סרוג נייבי ושקית מתנה לבנה עם הלוגו 222" loading="lazy">
           <div class="txt"><h3>מגיע כמתנה.</h3><p>שקית 222 וכרטיס תודה בכל הזמנה.</p></div>
         </article>
@@ -400,8 +410,8 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   <!-- 5. Lineup -->
   <section class="band" id="lineup">
     <div class="wrap center">
-      <h2 class="h-lg reveal">בחרי את ה־222 שלך.</h2>
-      <p class="sub reveal">כל התיקים כאן מסתובבים. גררו כדי לראות אותם מכל צד, ולחצו על צבע כדי להחליף.</p>
+      <h2 class="h-lg">בחרי את ה־222 שלך.</h2>
+      <p class="sub">כל התיקים כאן מסתובבים. גררו כדי לראות אותם מכל צד, ולחצו על צבע כדי להחליף.</p>
       <div class="lineup" id="lineupGrid"></div>
     </div>
   </section>
@@ -409,12 +419,12 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   <!-- 6. Fabrics -->
   <section class="band dark" id="fabrics">
     <div class="wrap center">
-      <span class="eyebrow">סוגי בדים לבחירה</span>
-      <h2 class="h-lg reveal">שלושה חוטים. אינסוף שילובים.</h2>
+      <h2 class="h-lg">שלושה חוטים. אינסוף שילובים.</h2>
+      <p class="sub">סוגי בדים לבחירה: טריקו, מקרמה וסאטן.</p>
       <div class="fabrics">
-        <article class="fab reveal"><div class="zoom"><img src="img/flap-navy-detail.webp" alt="תקריב של סריגת טריקו נייבי" loading="lazy"></div><div class="t"><h3>טריקו</h3><p>חוט כותנה רך ועבה. נותן סריגה מלאה ומט.</p></div></article>
-        <article class="fab reveal"><div class="zoom"><img src="img/flap-silver.webp" alt="תקריב של סריגת מקרמה אפורה" loading="lazy"></div><div class="t"><h3>מקרמה</h3><p>חבל דק ומובנה. התיק שומר על צורה נקייה.</p></div></article>
-        <article class="fab reveal"><div class="zoom"><img src="img/pouch-chocolate.webp" alt="תקריב של סריגת סאטן חום מבריק" loading="lazy"></div><div class="t"><h3>סאטן</h3><p>סרט מבריק שתופס את האור. לערב ולאירועים.</p></div></article>
+        <article class="fab"><div class="zoom"><img src="img/flap-navy-detail.webp" alt="תקריב של סריגת טריקו נייבי" loading="lazy"></div><div class="t"><h3>טריקו</h3><p>חוט כותנה רך ועבה. נותן סריגה מלאה ומט.</p></div></article>
+        <article class="fab"><div class="zoom"><img src="img/flap-silver.webp" alt="תקריב של סריגת מקרמה אפורה" loading="lazy"></div><div class="t"><h3>מקרמה</h3><p>חבל דק ומובנה. התיק שומר על צורה נקייה.</p></div></article>
+        <article class="fab"><div class="zoom"><img src="img/pouch-chocolate.webp" alt="תקריב של סריגת סאטן חום מבריק" loading="lazy"></div><div class="t"><h3>סאטן</h3><p>סרט מבריק שתופס את האור. לערב ולאירועים.</p></div></article>
       </div>
     </div>
   </section>
@@ -425,12 +435,12 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
         <h2 class="h-lg" id="closeupTitle">מקרוב, כל עין נראית.</h2>
       </div>
       <div class="strip" id="strip">
-        <figure><img src="img/pouch-chocolate.webp" alt="פאוץ' סרוג בחוט סאטן חום" loading="lazy"><figcaption>פאוץ' · שוקולד מבריק</figcaption></figure>
-        <figure><img src="img/flap-gold.webp" alt="תיק מלבן סרוג בחוט זהב מטאלי עם לוגו 222" loading="lazy"><figcaption>מלבן · זהב מטאלי</figcaption></figure>
-        <figure class="wide"><img src="img/woven-chocolate.webp" alt="תיק קלוע חום עם תג 222 מזהב" loading="lazy"><figcaption>קלוע · שוקולד</figcaption></figure>
-        <figure><img src="img/frame-black.webp" alt="תיק מסגרת שחור סרוג עם שרשרת" loading="lazy"><figcaption>מסגרת · שחור</figcaption></figure>
-        <figure><img src="img/woven-cream.webp" alt="תיק קלוע בצבע שמנת" loading="lazy"><figcaption>קלוע · שמנת</figcaption></figure>
-        <figure class="wide"><img src="img/mini-cream.webp" alt="תיק מיני עם ידית בצבע שמנת" loading="lazy"><figcaption>מיני · שמנת מבריק</figcaption></figure>
+        <figure><img src="img/pouch-chocolate.webp" alt="פאוץ' סרוג בחוט סאטן חום" loading="lazy"></figure>
+        <figure><img src="img/flap-gold.webp" alt="תיק מלבן סרוג בחוט זהב מטאלי עם לוגו 222" loading="lazy"></figure>
+        <figure class="wide"><img src="img/woven-chocolate.webp" alt="תיק קלוע חום עם תג 222 מזהב" loading="lazy"></figure>
+        <figure><img src="img/frame-black.webp" alt="תיק מסגרת שחור סרוג עם שרשרת" loading="lazy"></figure>
+        <figure><img src="img/woven-cream.webp" alt="תיק קלוע בצבע שמנת" loading="lazy"></figure>
+        <figure class="wide"><img src="img/mini-cream.webp" alt="תיק מיני עם ידית בצבע שמנת" loading="lazy"></figure>
       </div>
     </div>
   </section>
@@ -439,28 +449,28 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   <section class="band alt" id="prices">
     <div class="wrap">
       <div class="center">
-        <h2 class="h-lg reveal">המחירון.</h2>
-        <p class="sub reveal">כל תיק מיוצר בעבודת יד ובהתאמה אישית. בוחרים דגם וגודל, ואז בד וצבע.</p>
+        <h2 class="h-lg">המחירון.</h2>
+        <p class="sub">כל תיק מיוצר בעבודת יד ובהתאמה אישית. בוחרים דגם וגודל, ואז בד וצבע.</p>
       </div>
       <div class="prices">
-        <article class="pcard reveal">
+        <article class="pcard">
           <span class="en">RECTANGLE</span><h3>דגם מלבן</h3>
           <ul>
-            <li><span class="sz"><b>S</b>מיני</span><span class="pr">₪160</span></li>
-            <li><span class="sz"><b>M</b>בינוני</span><span class="pr">₪250</span></li>
-            <li><span class="sz"><b>L</b>גדול</span><span class="pr">₪300</span></li>
+            <li><span class="sz"><span class="size">S</span>מיני</span><span class="pr">₪160</span></li>
+            <li><span class="sz"><span class="size">M</span>בינוני</span><span class="pr">₪250</span></li>
+            <li><span class="sz"><span class="size">L</span>גדול</span><span class="pr">₪300</span></li>
           </ul>
           <p class="foot">תיק דש מלבני עם שרשרת.</p>
         </article>
-        <article class="pcard reveal">
+        <article class="pcard">
           <span class="en">CLUTCH</span><h3>דגם קלאץ'</h3>
           <ul>
-            <li><span class="sz"><b>M</b>בינוני</span><span class="pr">₪260</span></li>
-            <li><span class="sz"><b>L</b>גדול</span><span class="pr">₪320</span></li>
+            <li><span class="sz"><span class="size">M</span>בינוני</span><span class="pr">₪260</span></li>
+            <li><span class="sz"><span class="size">L</span>גדול</span><span class="pr">₪320</span></li>
           </ul>
           <p class="foot">פאוץ' רך עם פתח מקופל.</p>
         </article>
-        <article class="pcard reveal">
+        <article class="pcard">
           <span class="en">WALLET</span><h3>ארנק</h3>
           <ul>
             <li><span class="sz">מידה אחת</span><span class="pr">₪100</span></li>
@@ -468,7 +478,7 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
           <p class="foot">ארנק סרוג באותם בדים וצבעים.</p>
         </article>
       </div>
-      <div class="custom reveal">
+      <div class="custom">
         <div><h3>התיק שלך, הסטייל שלך.</h3><p>טריקו · מקרמה · סאטן. רוצה צבע שלא מופיע כאן? שלחי הודעה.</p></div>
         <a class="btn light" href="https://ig.me/m/222bags_" target="_blank" rel="noopener">לשלוח הודעה לאוריה</a>
       </div>
@@ -479,8 +489,8 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   <section class="band" id="catalog">
     <div class="wrap">
       <div class="center">
-        <h2 class="h-lg reveal">כל התיקים.</h2>
-        <p class="sub reveal">לחצו על תיק כדי לראות אותו מקרוב ולקבל הודעה מוכנה להזמנה.</p>
+        <h2 class="h-lg">כל התיקים.</h2>
+        <p class="sub">לחצו על תיק כדי לראות אותו מקרוב ולקבל הודעה מוכנה להזמנה.</p>
       </div>
       <div class="filters" role="group" aria-label="סינון לפי דגם" id="filters"></div>
       <div class="grid" id="grid"></div>
@@ -507,7 +517,7 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
 <div class="lbwrap" id="lbwrap" hidden>
   <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1">
     <div class="in">
-      <div class="pic"><img id="lbImg" alt=""></div>
+      <div class="pic"><img id="lbImg" src="img/thumb/pouch-chocolate.webp" alt=""></div>
       <div class="txt">
         <span class="en" id="lbEn"></span>
         <h3 id="lbTitle"></h3>
@@ -528,7 +538,27 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
-gsap.registerPlugin(ScrollTrigger);
+// GSAP only adds polish; the page works without it (blocked CDN, old browser).
+const G = window.gsap, ST = window.ScrollTrigger;
+const hasG = !!(G && ST);
+if (hasG) G.registerPlugin(ST);
+document.documentElement.classList.toggle("no-gsap", !hasG);
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+/** A small tween on requestAnimationFrame. Returns { kill }. */
+function tween(obj, key, to, ms, onUpdate) {
+  const from = obj[key], t0 = performance.now();
+  let alive = true;
+  const step = (now) => {
+    if (!alive) return;
+    const t = clamp01((now - t0) / ms);
+    obj[key] = from + (to - from) * easeInOut(t);
+    onUpdate();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  return { kill: () => (alive = false) };
+}
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const touch = matchMedia("(hover: none)").matches;
 
@@ -655,12 +685,13 @@ class Spin {
     h.addEventListener("pointerup", up);
     h.addEventListener("pointercancel", up);
     const tick = () => {
-      if (!h.isConnected) return gsap.ticker.remove(tick);
+      if (!h.isConnected) return;
+      requestAnimationFrame(tick);
       if (down) return;
       if (Math.abs(this.vel) > 0.02) { this.vel *= 0.93; this.set(this.pos + this.vel); }
       else if (this.auto) this.set(this.pos + 0.15);
     };
-    gsap.ticker.add(tick);
+    requestAnimationFrame(tick);
   }
 }
 const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
@@ -694,29 +725,43 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
   addEventListener("resize", () => { fitCanvas(cv); draw(); });
   fitCanvas(cv);
 
-  const caps = [...document.querySelectorAll(".reel .cap")];
-  if (reduce) {
-    caps.forEach((c) => (c.style.opacity = 1));
-    return;
+  const caps = [...document.querySelectorAll(".reel .cap")].map((el) => ({ el, at: +el.dataset.at, b: el.classList.contains("b") }));
+  const reelEl = document.getElementById("reel");
+  const intro = document.querySelector(".reel .intro");
+  const hint = document.getElementById("reelHint");
+  const z0 = st.zoom, y0 = st.y, z1 = wide ? 0.8 : 1.02, y1 = wide ? 0.03 : 0.02;
+  const centred = (c) => c.b || !wide;
+  function apply(p) {
+    const k = clamp01(p / 0.3);
+    st.f = p * (N - 1);
+    st.zoom = z0 + (z1 - z0) * k;
+    st.y = y0 + (y1 - y0) * k;
+    if (!wide) st.y += (-0.08) * clamp01((p - 0.3) / 0.2);
+    const out = clamp01((p - 0.02) / 0.12);
+    intro.style.opacity = 1 - out;
+    intro.style.transform = `translateY(${-60 * out}px)`;
+    hint.style.opacity = 1 - clamp01((p - 0.02) / 0.05);
+    caps.forEach((c) => {
+      const inK = clamp01((p - (c.at - 0.06)) / 0.06);
+      const outK = c.b ? 0 : clamp01((p - (c.at + 0.1)) / 0.06);
+      const x = centred(c) ? "translateX(-50%) " : "";
+      c.el.style.opacity = reduce ? 1 : inK * (1 - outK);
+      c.el.style.transform = `${x}translateY(${reduce ? 0 : 40 * (1 - inK) - 40 * outK}px)`;
+    });
+    draw();
   }
-  const tl = gsap.timeline({
-    defaults: { ease: "none" },
-    scrollTrigger: { trigger: "#reel", start: "top top", end: "bottom bottom", scrub: 0.6 },
-    onUpdate: draw,
-  });
-  tl.to(st, { f: N - 1, duration: 1 }, 0)
-    .to(st, { zoom: wide ? 0.8 : 1.02, y: wide ? 0.03 : 0.02, duration: 0.3 }, 0)
-    .to(".reel .intro", { opacity: 0, y: -60, duration: 0.12 }, 0.02)
-    .to("#reelHint", { opacity: 0, duration: 0.05 }, 0.02);
-  caps.forEach((c) => {
-    const at = +c.dataset.at;
-    const isB = c.classList.contains("b");
-    const xPercent = isB || innerWidth < 760 ? -50 : 0;
-    gsap.set(c, { x: 0, xPercent });
-    tl.fromTo(c, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.06 }, at - 0.06);
-    if (!isB) tl.to(c, { opacity: 0, y: -40, duration: 0.06 }, at + 0.1);
-  });
-  if (innerWidth < 760) tl.to(st, { y: -0.06, duration: 0.2 }, 0.3);
+  const progress = () => clamp01(-reelEl.getBoundingClientRect().top / (reelEl.offsetHeight - innerHeight));
+  if (reduce) { apply(0); return; }
+  let cur = progress(), target = cur, running = false;
+  const loop = () => {
+    cur += (target - cur) * 0.18;
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    apply(cur);
+    running = cur !== target;
+    if (running) requestAnimationFrame(loop);
+  };
+  addEventListener("scroll", () => { target = progress(); if (!running) { running = true; requestAnimationFrame(loop); } }, { passive: true });
+  apply(cur);
 })();
 
 /* =========================================================
@@ -726,22 +771,26 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
   const p = document.getElementById("storyText");
   p.innerHTML = p.textContent.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${w}</span>` : w)).join("");
   if (reduce) return;
-  const words = p.querySelectorAll(".w");
-  ScrollTrigger.create({
-    trigger: p, start: "top 80%", end: "bottom 45%", scrub: true,
-    onUpdate: (self) => {
-      const lit = Math.round(self.progress * words.length);
-      words.forEach((w, i) => (w.style.opacity = i < lit ? 1 : 0.18));
-    },
-  });
+  const words = [...p.querySelectorAll(".w")];
+  let last = -1;
+  const update = () => {
+    const r = p.getBoundingClientRect(), vh = innerHeight;
+    const prog = clamp01((vh * 0.8 - r.top) / (r.height + vh * 0.35));
+    const lit = Math.round(prog * words.length);
+    if (lit === last) return;
+    last = lit;
+    words.forEach((w, i) => (w.style.opacity = i < lit ? 1 : 0.18));
+  };
+  addEventListener("scroll", update, { passive: true });
+  update();
 })();
 
 /* =========================================================
    3. Gematria
    ========================================================= */
 (function gematria() {
-  if (reduce) return;
-  const tl = gsap.timeline({ scrollTrigger: { trigger: ".gem", start: "top 78%" } });
+  if (reduce || !hasG) return;
+  const tl = G.timeline({ scrollTrigger: { trigger: ".gem", start: "top 78%" } });
   tl.from(".gem .ch", { yPercent: 60, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.09 })
     .from(".gem .op", { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(2)", stagger: 0.08 }, "-=.6");
   document.querySelectorAll(".gem .v").forEach((v, i) => {
@@ -759,7 +808,7 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
   LINEUP.forEach(({ model, variants }) => {
     const M = MODELS[model];
     const el = document.createElement("article");
-    el.className = "model reveal";
+    el.className = "model";
     el.innerHTML = `
       <div class="viewer"><span class="drag">גררו כדי לסובב</span></div>
       <div class="dots" role="group" aria-label="צבעים"></div>
@@ -780,11 +829,12 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
       dots.querySelectorAll(".dot").forEach((d) => d.setAttribute("aria-pressed", String(d.dataset.id === id)));
       vname.textContent = `${TYPES[byImg[id].type].name} · ${byImg[id].color}`;
       if (!animate) return;
-      gsap.to(sp.cv, { opacity: 0, duration: 0.2, onComplete: () => {
+      sp.cv.style.opacity = 0;
+      setTimeout(() => {
         sp.setId(id);
         sp.draw();
-        gsap.to(sp.cv, { opacity: 1, duration: 0.4 });
-      } });
+        sp.cv.style.opacity = 1;
+      }, 220);
     };
     variants.forEach((id) => {
       const b = document.createElement("button");
@@ -824,7 +874,7 @@ const filters = document.getElementById("filters");
     const n = SPINS[it.img];
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "item reveal";
+    b.className = "item";
     b.dataset.model = T.model;
     b.style.setProperty("--c", it.c);
     b.innerHTML = `<div class="ph${n ? " spin" : ""}"><img src="${n ? `turntable/${it.img}/00.webp` : `img/thumb/${it.img}.webp`}" alt="${T.name} סרוג בצבע ${it.color}" loading="lazy">${n ? '<span class="b360">360°</span>' : ""}</div>
@@ -836,8 +886,8 @@ const filters = document.getElementById("filters");
       lazyIO.observe(ph);
       let tw;
       const L = 2 * n - 2;
-      const turn = () => { tw?.kill(); tw = gsap.to(sp, { pos: Math.ceil(sp.pos / L + 0.01) * L, duration: 2.6, ease: "power2.inOut", onUpdate: () => sp.draw() }); };
-      if (touch) ScrollTrigger.create({ trigger: ph, start: "top 70%", onEnter: turn });
+      const turn = () => { if (reduce) return; tw?.kill(); tw = tween(sp, "pos", Math.ceil(sp.pos / L + 0.01) * L, 2600, () => sp.draw()); };
+      if (touch) new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && turn()), { threshold: 0.7 }).observe(ph);
       else ph.addEventListener("pointerenter", turn);
     }
     b.addEventListener("click", () => openItem(it));
@@ -848,11 +898,9 @@ function filterBy(k) {
   filters.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.f === k)));
   const els = [...grid.children];
   const show = els.filter((e) => k === "all" || e.dataset.model === k);
-  gsap.to(els, { opacity: 0, y: 16, duration: 0.2, onComplete: () => {
-    els.forEach((e) => e.classList.toggle("hide", !show.includes(e)));
-    gsap.fromTo(show, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.04 });
-    ScrollTrigger.refresh();
-  } });
+  els.forEach((e) => e.classList.toggle("hide", !show.includes(e)));
+  if (hasG && !reduce) G.fromTo(show, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.04 });
+  if (hasG) ST.refresh();
 }
 
 const lb = document.getElementById("lb");
@@ -868,7 +916,7 @@ function openItem(it) {
   document.getElementById("lbTitle").textContent = T.name;
   document.getElementById("lbColor").textContent = it.color;
   document.getElementById("lbSizes").innerHTML = M.sizes.length
-    ? M.sizes.map(([s, he, p]) => `<span><b>${s}</b>${he} · ₪${p}</span>`).join("")
+    ? M.sizes.map(([s, he, p]) => `<span><i class="size">${s}</i>${he} · ₪${p}</span>`).join("")
     : "<span>מחיר לפי הזמנה</span>";
   document.getElementById("lbMsg").textContent = `היי אוריה, ראיתי באתר ${T.name} בצבע ${it.color} ואשמח להזמין. אפשר פרטים על מידות ובדים?`;
   document.getElementById("copyBtn").textContent = "להעתיק את ההודעה";
@@ -888,9 +936,9 @@ function openItem(it) {
   lastFocus = document.activeElement;
   lb.focus();
   document.body.style.overflow = "hidden";
-  if (!reduce) {
-    gsap.fromTo(lbwrap, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    gsap.fromTo(lb, { y: 40, scale: 0.97 }, { y: 0, scale: 1, duration: 0.6, ease: "expo.out" });
+  if (!reduce && hasG) {
+    G.fromTo(lbwrap, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    G.fromTo(lb, { y: 40, scale: 0.97 }, { y: 0, scale: 1, duration: 0.6, ease: "expo.out" });
   }
 }
 function closeLb() {
@@ -929,23 +977,26 @@ document.getElementById("copyBtn").addEventListener("click", async (e) => {
 /* =========================================================
    Fabrics zoom, close-up strip, reveals
    ========================================================= */
-if (!reduce) {
+if (!reduce && hasG) {
   document.querySelectorAll(".fab .zoom img").forEach((img) => {
-    gsap.fromTo(img, { scale: 1.9 }, { scale: 1.15, ease: "none", scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: true } });
+    G.fromTo(img, { scale: 1.9 }, { scale: 1.15, ease: "none", scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: true } });
   });
   const strip = document.getElementById("strip");
   const dist = () => Math.max(0, strip.scrollWidth - innerWidth);
-  const slide = gsap.to(strip, { x: () => dist(), ease: "none",
+  const slide = G.to(strip, { x: () => dist(), ease: "none",
     scrollTrigger: { trigger: ".closeup", start: "top top", end: () => "+=" + dist(), pin: ".closeup .pin", scrub: 1, invalidateOnRefresh: true } });
   strip.querySelectorAll("img").forEach((img) => {
-    gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: "none", scrollTrigger: { trigger: img.parentElement, containerAnimation: slide, start: "left right", end: "right left", scrub: true } });
+    G.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: "none", scrollTrigger: { trigger: img.parentElement, containerAnimation: slide, start: "left right", end: "right left", scrub: true } });
   });
 }
-const revealIO = new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting) { e.target.classList.add("in"); revealIO.unobserve(e.target); }
-}), { rootMargin: "0px 0px -8% 0px" });
-document.querySelectorAll(".reveal").forEach((el) => revealIO.observe(el));
-addEventListener("load", () => ScrollTrigger.refresh());
+// Mark the nav link of the section on screen.
+const navLinks = [...document.querySelectorAll('.nav nav a[href^="#"]')];
+const navIO = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  navLinks.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + e.target.id)));
+}), { rootMargin: "-45% 0px -50% 0px" });
+navLinks.forEach((a) => { const t = document.querySelector(a.getAttribute("href")); if (t) navIO.observe(t); });
+if (hasG) addEventListener("load", () => ST.refresh());
 </script>
 </body>
 </html>
