@@ -10,7 +10,7 @@
 
 ## להוסיף תיק לקטלוג
 1. שומרים תמונה ב־`img/<שם>.webp` ובגרסה קטנה ב־`img/thumb/<שם>.webp`.
-2. מוסיפים שורה ל־`ITEMS`: `{ img: "<שם>", type: "pouch|flap|woven|frame|mini", color: "שם הצבע", c: "#hex" }`.
+2. מוסיפים שורה ל־`ITEMS`: `{ img: "<שם>", type: "pouch|flap|woven|mini", color: "שם הצבע", c: "#hex" }`.
 
 ## הרצה מקומית
 פותחים את התיקייה עם שרת סטטי כלשהו, למשל `npx serve .`.

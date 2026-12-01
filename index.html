@@ -438,7 +438,6 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
         <figure><img src="img/pouch-chocolate.webp" alt="פאוץ' סרוג בחוט סאטן חום" loading="lazy"></figure>
         <figure><img src="img/flap-gold.webp" alt="תיק מלבן סרוג בחוט זהב מטאלי עם לוגו 222" loading="lazy"></figure>
         <figure class="wide"><img src="img/woven-chocolate.webp" alt="תיק קלוע חום עם תג 222 מזהב" loading="lazy"></figure>
-        <figure><img src="img/frame-black.webp" alt="תיק מסגרת שחור סרוג עם שרשרת" loading="lazy"></figure>
         <figure><img src="img/woven-cream.webp" alt="תיק קלוע בצבע שמנת" loading="lazy"></figure>
         <figure class="wide"><img src="img/mini-cream.webp" alt="תיק מיני עם ידית בצבע שמנת" loading="lazy"></figure>
       </div>
@@ -568,25 +567,23 @@ const touch = matchMedia("(hover: none)").matches;
 const MODELS = {
   rect: { en: "RECTANGLE", name: "מלבן", desc: "תיק דש מלבני עם שרשרת. לכתף או באלכסון.", sizes: [["S", "מיני", 160], ["M", "בינוני", 250], ["L", "גדול", 300]] },
   clutch: { en: "CLUTCH", name: "קלאץ'", desc: "פאוץ' רך עם פתח מקופל. ביד או על הכתף.", sizes: [["M", "בינוני", 260], ["L", "גדול", 320]] },
-  special: { en: "SPECIAL", name: "דגמים מיוחדים", desc: "תיק מסגרת ומיני עם ידית. מחיר לפי הזמנה.", sizes: [] },
+  special: { en: "SPECIAL", name: "דגמים מיוחדים", desc: "מיני עם ידית קצרה סרוגה. מחיר לפי הזמנה.", sizes: [] },
 };
 const TYPES = {
   pouch: { name: "פאוץ'", model: "clutch" },
   flap: { name: "תיק דש", model: "rect" },
   woven: { name: "תיק קלוע", model: "rect" },
-  frame: { name: "תיק מסגרת", model: "special" },
   mini: { name: "מיני ידית", model: "special" },
 };
 // Bags with an AI turntable made from the real photo: image id → number of frames in turntable/<id>/.
 const SPINS = {
-  "pouch-chocolate": 41, "flap-gold": 41, "woven-cream": 41, "frame-black": 41, "flap-navy": 41,
+  "pouch-chocolate": 41, "flap-gold": 41, "woven-cream": 41, "flap-navy": 41,
   "pouch-cream-handle": 41, "mini-cream": 41, "flap-silver": 41, "woven-chocolate": 41, "flap-champagne": 41,
 };
 const ITEMS = [
   { img: "pouch-chocolate", type: "pouch", color: "שוקולד מבריק", c: "#5a3a22" },
   { img: "flap-gold", type: "flap", color: "זהב מטאלי", c: "#b99567" },
   { img: "woven-cream", type: "woven", color: "שמנת", c: "#e4d8c6" },
-  { img: "frame-black", type: "frame", color: "שחור", c: "#1b1a1a" },
   { img: "flap-navy", type: "flap", color: "נייבי", c: "#1f2a4a" },
   { img: "pouch-cream-handle", type: "pouch", color: "שמנת", c: "#e9dcc6" },
   { img: "mini-cream", type: "mini", color: "שמנת מבריק", c: "#efe3c8" },
@@ -597,7 +594,7 @@ const ITEMS = [
 const LINEUP = [
   { model: "rect", variants: ["flap-gold", "flap-champagne", "flap-navy", "flap-silver", "woven-cream", "woven-chocolate"] },
   { model: "clutch", variants: ["pouch-chocolate", "pouch-cream-handle"] },
-  { model: "special", variants: ["frame-black", "mini-cream"] },
+  { model: "special", variants: ["mini-cream"] },
 ];
 const byImg = Object.fromEntries(ITEMS.map((it) => [it.img, it]));
 const fromPrice = (m) => (MODELS[m].sizes.length ? `מ־₪${Math.min(...MODELS[m].sizes.map((s) => s[2]))}` : "מחיר לפי הזמנה");
