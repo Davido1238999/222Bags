@@ -11,7 +11,7 @@
 <meta property="og:image" content="img/pouch-chocolate.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Heebo:wght@300;400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;700;800&display=swap">
 <style>
 /* Layout: Apple-style product page. Light and dark full-width bands, one idea per screen,
    a pinned scroll "reel" that turns the real pouch, a bento of highlights, a lineup, a price list and the catalog. */
@@ -31,6 +31,7 @@
   --line-dark: rgba(243, 235, 225, .14);
   --sans: "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --latin: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --display: "Frank Ruhl Libre", "Cormorant Garamond", Georgia, serif;
   --gutter: max(20px, env(safe-area-inset-left, 0px));
   --gutter-r: max(20px, env(safe-area-inset-right, 0px));
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -260,6 +261,22 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .cta .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
 footer { background: var(--ink); color: var(--on-dark-muted); border-top: 1px solid var(--line-dark); font-size: 13px; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 24px calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Display type: Frank Ruhl Libre for headlines, Heebo stays for reading ---------- */
+h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
+.tile h3, .model h3, .fab h3, .pcard h3, .custom h3, .item h3, .lb h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+.h-xl, .h-lg { font-weight: 400; line-height: 1.08; letter-spacing: -.015em; }
+.reel .intro h1 { font-weight: 400; font-size: clamp(28px, 3.6vw, 46px); }
+.reel .cap b { font-weight: 400; line-height: 1.12; }
+.story p.big { font-weight: 300; line-height: 1.35; letter-spacing: 0; }
+.gem .ch { font-weight: 300; letter-spacing: 0; }
+.tile h3, .model h3, .fab h3, .pcard h3, .lb h3 { font-weight: 500; }
+.item h3 { font-size: 21px; font-weight: 500; }
+.t-b .big-num { font-family: var(--display); font-weight: 300; letter-spacing: -.03em; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {
@@ -662,7 +679,7 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
   const frames = loadFrames("hero", N, () => draw());
   frames.forEach((f) => f.addEventListener("load", () => draw(), { once: true }));
   const wide = innerWidth >= 760;
-  const st = { f: 0, zoom: wide ? 0.56 : 0.86, y: wide ? 0.19 : 0.12 };
+  const st = { f: 0, zoom: wide ? 0.5 : 0.86, y: wide ? 0.27 : 0.12 };
   function draw() {
     if (!cv.width) fitCanvas(cv);
     const img = nearest(frames, Math.round(st.f));
