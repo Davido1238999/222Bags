@@ -615,10 +615,13 @@ const TYPES = {
   mini: { name: "מיני ידית", model: "special" },
 };
 // Bags with an AI turntable made from the real photo: image id → number of frames in turntable/<id>/.
+// Flap bags whose AI side view shows the flap as a separate piece only sway across the front frames (0–4)
+// until they are regenerated with the flap continuing from the back panel.
 const SPINS = {
-  "pouch-chocolate": 41, "flap-gold": 41, "woven-cream": 41, "flap-navy": 41,
-  "pouch-cream-handle": 41, "mini-cream": 41, "flap-silver": 41, "woven-chocolate": 41, "flap-champagne": 41,
+  "pouch-chocolate": 41, "flap-gold": 5, "woven-cream": 5, "flap-navy": 5,
+  "pouch-cream-handle": 41, "mini-cream": 41, "flap-silver": 5, "woven-chocolate": 41, "flap-champagne": 5,
 };
+const FULL = (id) => SPINS[id] >= 41;
 const ITEMS = [
   { img: "pouch-chocolate", type: "pouch", color: "שוקולד מבריק", c: "#5a3a22" },
   { img: "flap-gold", type: "flap", color: "זהב מטאלי", c: "#b99567" },
@@ -730,7 +733,7 @@ class Spin {
       requestAnimationFrame(tick);
       if (down) return;
       if (Math.abs(this.vel) > 0.02) { this.vel *= 0.93; this.set(this.pos + this.vel); }
-      else if (this.auto) this.set(this.pos + 0.15);
+      else if (this.auto) this.set(this.pos + (this.n < 41 ? 0.03 : 0.15));
     };
     requestAnimationFrame(tick);
   }
@@ -922,7 +925,7 @@ const filters = document.getElementById("filters");
     b.className = "item";
     b.dataset.model = T.model;
     b.style.setProperty("--c", it.c);
-    b.innerHTML = `<div class="ph${n ? " spin" : it.studio ? " studio" : ""}"><img src="${n ? `turntable/${it.img}/00.webp` : it.studio ? `img/studio/${it.img}.webp` : `img/thumb/${it.img}.webp`}" alt="${T.name} סרוג בצבע ${it.color}" loading="lazy">${n ? '<span class="b360">360°</span>' : ""}</div>
+    b.innerHTML = `<div class="ph${n ? " spin" : it.studio ? " studio" : ""}"><img src="${n ? `turntable/${it.img}/00.webp` : it.studio ? `img/studio/${it.img}.webp` : `img/thumb/${it.img}.webp`}" alt="${T.name} סרוג בצבע ${it.color}" loading="lazy">${FULL(it.img) ? '<span class="b360">360°</span>' : ""}</div>
       <div class="meta"><h3>${T.name}</h3><small><i aria-hidden="true"></i>${it.color}</small><span class="price">${fromPrice(T.model)}</span></div>`;
     if (n) {
       const ph = b.querySelector(".ph");
