@@ -770,6 +770,10 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
     st.zoom = z0 + (z1 - z0) * k;
     st.y = y0 + (y1 - y0) * k;
     if (!wide) st.y += (-0.08) * clamp01((p - 0.3) / 0.2);
+    // Make room for the closing caption: the bag shrinks and lifts as it comes in.
+    const bK = easeInOut(clamp01((p - 0.76) / 0.1));
+    st.zoom *= 1 - (wide ? 0.3 : 0.12) * bK;
+    st.y -= (wide ? 0.13 : 0.05) * bK;
     const out = clamp01((p - 0.02) / 0.12);
     intro.style.opacity = 1 - out;
     intro.style.transform = `translateY(${-60 * out}px)`;
