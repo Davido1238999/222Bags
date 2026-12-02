@@ -253,8 +253,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lb .in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .lb .pic { position: relative; background: var(--paper); min-height: 420px; }
 .lb .pic img { width: 100%; height: 100%; object-fit: cover; }
-.lb .pic.studio { background: #f6f1ea; }
-.lb .pic.studio img { object-fit: cover; }
+.lb .pic.studio { background: #f7f2ec; }
+.lb .pic.studio img { object-fit: contain; }
 .lb .pic.has-spin img { visibility: hidden; }
 .lbspin { position: absolute; inset: 0; background: var(--paper); cursor: grab; touch-action: pan-y; }
 .lbspin .spin-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -264,10 +264,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lb h3 { font-size: 40px; font-weight: 800; letter-spacing: -.03em; }
 .lb .color { color: var(--muted); }
 .lb .sizes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.lb .sizes span { padding: 8px 14px; border-radius: 12px; background: var(--paper); font-size: 15px; }
-.lb .sizes span { display: inline-flex; align-items: center; gap: 8px; }
+.lb .pick-l { font-size: 13px; color: var(--muted); margin: 6px 0 -2px; }
+.lb .sizes span, .lb .sizes button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; background: var(--paper); font: inherit; font-size: 15px; color: var(--ink); border: 1.5px solid transparent; cursor: pointer; transition: border-color .2s, background .2s; }
+.lb .sizes button[aria-pressed="true"] { border-color: var(--ink); background: var(--card); }
 .lb .sizes .size { background: var(--card); }
-.lb .msg { padding: 14px 16px; border-radius: 14px; background: var(--paper); font-size: 15px; user-select: all; }
+.lb .cols { display: flex; flex-wrap: wrap; gap: 10px; }
+.lb .cols button { width: 30px; height: 30px; border-radius: 50%; background: var(--c); border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(23, 17, 13, .15); outline-offset: 3px; }
+.lb .cols button[aria-pressed="true"] { outline: 2px solid var(--ink); }
+.lb .msg { padding: 14px 16px; border-radius: 14px; background: var(--paper); font-size: 15px; user-select: all; white-space: pre-line; }
+.lb .btn.wa { display: inline-flex; align-items: center; gap: 8px; }
+.lb .btn.wa svg { width: 18px; height: 18px; fill: currentColor; }
 .lb .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .lb .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .lb .close { position: absolute; top: 14px; left: 14px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(43,31,23,.08); cursor: pointer; font-size: 20px; line-height: 1; }
@@ -551,12 +557,14 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
       <div class="txt">
         <span class="en" id="lbEn"></span>
         <h3 id="lbTitle"></h3>
-        <span class="color" id="lbColor"></span>
-        <div class="sizes" id="lbSizes"></div>
-        <p class="hint">הודעה מוכנה להזמנה:</p>
+        <p class="pick-l">צבע: <span class="color" id="lbColor"></span></p>
+        <div class="cols" id="lbCols" role="group" aria-label="בחירת צבע"></div>
+        <p class="pick-l">מידה:</p>
+        <div class="sizes" id="lbSizes" role="group" aria-label="בחירת מידה"></div>
+        <p class="hint">ההודעה לאוריה מתעדכנת לפי מה שבחרת:</p>
         <div class="msg" id="lbMsg"></div>
         <div class="btns">
-          <a class="btn" href="https://ig.me/m/222bags_" target="_blank" rel="noopener">לשלוח לאוריה</a>
+          <a class="btn wa" id="lbSend" href="https://wa.me/972504247225" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>לשלוח לאוריה בוואטסאפ</a>
           <button class="btn ghost" type="button" id="copyBtn">להעתיק את ההודעה</button>
         </div>
       </div>
@@ -943,7 +951,27 @@ function filterBy(k) {
 const lb = document.getElementById("lb");
 const lbwrap = document.getElementById("lbwrap");
 let lastFocus = null;
-function openItem(it) {
+const WA = "972504247225";
+let pickSize = null;
+function orderMsg(it) {
+  const T = TYPES[it.type];
+  const M = MODELS[T.model];
+  const sz = M.sizes.find((x) => x[0] === pickSize);
+  return [
+    "היי אוריה! ראיתי את התיק באתר ואשמח להזמין 🤍",
+    `דגם: ${M.name} (${T.name})`,
+    `צבע: ${it.color}`,
+    `מידה: ${sz ? `${sz[1]} (${sz[0]}) · ₪${sz[2]}` : "לפי הזמנה"}`,
+    "אשמח לפרטים על בדים וזמן הכנה. תודה!",
+  ].join("\n");
+}
+function syncMsg(it) {
+  const m = orderMsg(it);
+  document.getElementById("lbMsg").textContent = m;
+  document.getElementById("lbSend").href = `https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
+  document.getElementById("copyBtn").textContent = "להעתיק את ההודעה";
+}
+function openItem(it, swap) {
   const T = TYPES[it.type];
   const M = MODELS[T.model];
   const img = document.getElementById("lbImg");
@@ -952,11 +980,35 @@ function openItem(it) {
   document.getElementById("lbEn").textContent = M.en;
   document.getElementById("lbTitle").textContent = T.name;
   document.getElementById("lbColor").textContent = it.color;
-  document.getElementById("lbSizes").innerHTML = M.sizes.length
-    ? M.sizes.map(([s, he, p]) => `<span><i class="size">${s}</i>${he} · ₪${p}</span>`).join("")
-    : "<span>מחיר לפי הזמנה</span>";
-  document.getElementById("lbMsg").textContent = `היי אוריה, ראיתי באתר ${T.name} בצבע ${it.color} ואשמח להזמין. אפשר פרטים על מידות ובדים?`;
-  document.getElementById("copyBtn").textContent = "להעתיק את ההודעה";
+  const cols = document.getElementById("lbCols");
+  cols.innerHTML = "";
+  ITEMS.filter((x) => x.type === it.type).forEach((x) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.style.setProperty("--c", x.c);
+    b.setAttribute("aria-label", x.color);
+    b.title = x.color;
+    b.setAttribute("aria-pressed", String(x === it));
+    b.addEventListener("click", () => { if (x !== it) { openItem(x, true); cols.querySelector('[aria-pressed="true"]')?.focus(); } });
+    cols.appendChild(b);
+  });
+  const sizes = document.getElementById("lbSizes");
+  if (!swap || !M.sizes.some((x) => x[0] === pickSize)) pickSize = M.sizes[0]?.[0] ?? null;
+  sizes.innerHTML = "";
+  if (!M.sizes.length) sizes.innerHTML = "<span>מחיר לפי הזמנה</span>";
+  M.sizes.forEach(([sz, he, pr]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<i class="size">${sz}</i>${he} · ₪${pr}`;
+    b.setAttribute("aria-pressed", String(sz === pickSize));
+    b.addEventListener("click", () => {
+      pickSize = sz;
+      sizes.querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      syncMsg(it);
+    });
+    sizes.appendChild(b);
+  });
+  syncMsg(it);
   const pic = lb.querySelector(".pic");
   pic.querySelector(".lbspin")?.remove();
   pic.classList.toggle("has-spin", !!SPINS[it.img]);
@@ -970,6 +1022,7 @@ function openItem(it) {
     sp.auto = !reduce;
     sp.load();
   }
+  if (swap) return;
   lbwrap.hidden = false;
   lastFocus = document.activeElement;
   lb.focus();
