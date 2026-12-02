@@ -661,6 +661,9 @@ const LINEUP = [
   { model: "special", variants: ["mini-cream"] },
 ];
 const byImg = Object.fromEntries(ITEMS.map((it) => [it.img, it]));
+// For now only bags with a full 360° turntable are shown. When the rest get one, set their SPINS to 41.
+const SHOWN = ITEMS.filter((it) => FULL(it.img));
+const SHOWN_LINEUP = LINEUP.map(({ model, variants }) => ({ model, variants: variants.filter(FULL) })).filter((l) => l.variants.length);
 const fromPrice = (m) => (MODELS[m].sizes.length ? `מ־₪${Math.min(...MODELS[m].sizes.map((s) => s[2]))}` : "מחיר לפי הזמנה");
 
 /* =========================================================
@@ -926,7 +929,7 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
    ========================================================= */
 (function lineup() {
   const grid = document.getElementById("lineupGrid");
-  LINEUP.forEach(({ model, variants }) => {
+  SHOWN_LINEUP.forEach(({ model, variants }) => {
     const M = MODELS[model];
     const el = document.createElement("article");
     el.className = "model";
@@ -967,6 +970,7 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
       b.addEventListener("click", () => pick(id, true));
       dots.appendChild(b);
     });
+    dots.hidden = variants.length < 2;
     pick(variants[0], false);
     grid.appendChild(el);
   });
@@ -979,8 +983,8 @@ const grid = document.getElementById("grid");
 const filters = document.getElementById("filters");
 (function catalog() {
   const groups = [["all", "הכול"], ["rect", "מלבן"], ["clutch", "קלאץ'"], ["special", "מיוחדים"]];
-  const count = (g) => (g === "all" ? ITEMS.length : ITEMS.filter((it) => TYPES[it.type].model === g).length);
-  groups.forEach(([k, label], i) => {
+  const count = (g) => (g === "all" ? SHOWN.length : SHOWN.filter((it) => TYPES[it.type].model === g).length);
+  groups.filter(([k]) => count(k)).forEach(([k, label], i) => {
     const b = document.createElement("button");
     b.className = "chip";
     b.type = "button";
@@ -990,7 +994,7 @@ const filters = document.getElementById("filters");
     b.addEventListener("click", () => filterBy(k));
     filters.appendChild(b);
   });
-  ITEMS.forEach((it) => {
+  SHOWN.forEach((it) => {
     const T = TYPES[it.type];
     const n = SPINS[it.img];
     const b = document.createElement("button");
@@ -1058,7 +1062,10 @@ function openItem(it, swap) {
   document.getElementById("lbColor").textContent = it.color;
   const cols = document.getElementById("lbCols");
   cols.innerHTML = "";
-  ITEMS.filter((x) => x.type === it.type).forEach((x) => {
+  const same = SHOWN.filter((x) => x.type === it.type);
+  cols.hidden = cols.previousElementSibling.hidden = false;
+  if (same.length < 2) { cols.hidden = true; }
+  same.forEach((x) => {
     const b = document.createElement("button");
     b.type = "button";
     b.style.setProperty("--c", x.c);
