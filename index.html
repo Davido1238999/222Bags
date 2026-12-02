@@ -455,7 +455,7 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
       <p class="sub">סוגי בדים לבחירה: טריקו, מקרמה וסאטן.</p>
       <div class="fabrics">
         <article class="fab"><div class="zoom"><img src="img/flap-navy-detail.webp" alt="תקריב של סריגת טריקו נייבי" loading="lazy"></div><div class="t"><h3>טריקו</h3><p>חוט כותנה רך ועבה. נותן סריגה מלאה ומט.</p></div></article>
-        <article class="fab"><div class="zoom"><img src="img/flap-silver.webp" alt="תקריב של סריגת מקרמה אפורה" loading="lazy"></div><div class="t"><h3>מקרמה</h3><p>חבל דק ומובנה. התיק שומר על צורה נקייה.</p></div></article>
+        <article class="fab"><div class="zoom"><img src="img/flap-champagne.webp" alt="תקריב של סריגת מקרמה בגוון שמפניה" loading="lazy"></div><div class="t"><h3>מקרמה</h3><p>חבל דק ומובנה. התיק שומר על צורה נקייה.</p></div></article>
         <article class="fab"><div class="zoom"><img src="img/pouch-chocolate.webp" alt="תקריב של סריגת סאטן חום מבריק" loading="lazy"></div><div class="t"><h3>סאטן</h3><p>סרט מבריק שתופס את האור. לערב ולאירועים.</p></div></article>
       </div>
     </div>
@@ -637,7 +637,7 @@ const TYPES = {
 // until they are regenerated with the flap continuing from the back panel.
 const SPINS = {
   "pouch-chocolate": 41, "flap-gold": 5, "woven-cream": 5, "flap-navy": 5,
-  "pouch-cream-handle": 41, "mini-cream": 41, "flap-silver": 5, "woven-chocolate": 41, "flap-champagne": 5,
+  "pouch-cream-handle": 41, "mini-cream": 41, "woven-chocolate": 41, "flap-champagne": 5,
 };
 const FULL = (id) => SPINS[id] >= 41;
 const ITEMS = [
@@ -647,7 +647,6 @@ const ITEMS = [
   { img: "flap-navy", type: "flap", color: "נייבי", c: "#1f2a4a" },
   { img: "pouch-cream-handle", type: "pouch", color: "שמנת", c: "#e9dcc6" },
   { img: "mini-cream", type: "mini", color: "שמנת מבריק", c: "#efe3c8" },
-  { img: "flap-silver", type: "flap", color: "אפור כסוף", c: "#a8a7a4" },
   { img: "woven-chocolate", type: "woven", color: "שוקולד", c: "#4b3426" },
   { img: "flap-champagne", type: "flap", color: "שמפניה מטאלי", c: "#c4a77a" },
   { img: "flap-black", type: "flap", color: "שחור", c: "#16130f", studio: true },
@@ -656,7 +655,7 @@ const ITEMS = [
   { img: "pouch-sky", type: "pouch", color: "תכלת סאטן", c: "#a9bfd8", studio: true },
 ];
 const LINEUP = [
-  { model: "rect", variants: ["flap-gold", "flap-champagne", "flap-navy", "flap-silver", "woven-cream", "woven-chocolate"] },
+  { model: "rect", variants: ["flap-gold", "flap-champagne", "flap-navy", "woven-cream", "woven-chocolate"] },
   { model: "clutch", variants: ["pouch-chocolate", "pouch-cream-handle"] },
   { model: "special", variants: ["mini-cream"] },
 ];
