@@ -633,13 +633,15 @@ const TYPES = {
   mini: { name: "מיני ידית", model: "special" },
 };
 // Bags with an AI turntable made from the real photo: image id → number of frames in turntable/<id>/.
-// Flap bags whose AI side view shows the flap as a separate piece only sway across the front frames (0–4)
-// until they are regenerated with the flap continuing from the back panel.
+// Flap bags turn from the real front to a matching back view (the flap is one piece with the back
+// panel); playback runs forward then back, so every bag shows its front, side and back.
 const SPINS = {
-  "pouch-chocolate": 41, "flap-gold": 5, "woven-cream": 5, "flap-navy": 5,
-  "pouch-cream-handle": 41, "mini-cream": 41, "woven-chocolate": 41, "flap-champagne": 5,
+  "pouch-chocolate": 41, "flap-gold": 41, "woven-cream": 41, "flap-navy": 41,
+  "pouch-cream-handle": 41, "mini-cream": 41, "woven-chocolate": 41, "flap-champagne": 41,
+  "flap-black": 41, "pouch-cream-charm": 41, "pouch-taupe": 41, "pouch-sky": 41,
+  "flap-cream": 41, "pouch-silver": 21, "pouch-burgundy": 41,
 };
-const FULL = (id) => SPINS[id] >= 41;
+const FULL = (id) => SPINS[id] >= 21;
 const ITEMS = [
   { img: "pouch-chocolate", type: "pouch", color: "שוקולד מבריק", c: "#5a3a22" },
   { img: "flap-gold", type: "flap", color: "זהב מטאלי", c: "#b99567" },
@@ -658,8 +660,8 @@ const ITEMS = [
   { img: "pouch-burgundy", type: "pouch", color: "בורדו סאטן", c: "#7d1622", studio: true },
 ];
 const LINEUP = [
-  { model: "rect", variants: ["flap-gold", "flap-champagne", "flap-navy", "woven-cream", "woven-chocolate"] },
-  { model: "clutch", variants: ["pouch-chocolate", "pouch-cream-handle"] },
+  { model: "rect", variants: ["flap-gold", "flap-champagne", "flap-navy", "flap-black", "flap-cream", "woven-cream", "woven-chocolate"] },
+  { model: "clutch", variants: ["pouch-chocolate", "pouch-cream-handle", "pouch-cream-charm", "pouch-taupe", "pouch-sky", "pouch-silver", "pouch-burgundy"] },
   { model: "special", variants: ["mini-cream"] },
 ];
 const byImg = Object.fromEntries(ITEMS.map((it) => [it.img, it]));
@@ -752,7 +754,7 @@ class Spin {
       requestAnimationFrame(tick);
       if (down) return;
       if (Math.abs(this.vel) > 0.02) { this.vel *= 0.93; this.set(this.pos + this.vel); }
-      else if (this.auto) this.set(this.pos + (this.n < 41 ? 0.03 : 0.15));
+      else if (this.auto) this.set(this.pos + (this.n < 21 ? 0.03 : this.n < 41 ? 0.1 : 0.15));
     };
     requestAnimationFrame(tick);
   }
