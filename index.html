@@ -96,7 +96,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (max-width: 720px) { .nav nav a:not(.pill):not(.keep) { display: none; } }
 
 /* ---------- Reel: pinned, scroll turns the real pouch ---------- */
-.reel { position: relative; height: 420vh; background: var(--paper); }
+.reel { position: relative; height: 420vh; background: #f2ece4; }
 .reel .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .reel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .reel .intro { position: absolute; inset: 0 0 auto; padding-top: clamp(64px, 11vh, 120px); text-align: center; z-index: 2; }
@@ -241,6 +241,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .item.hide { display: none; }
 
 /* ---------- Detail sheet ---------- */
+.macro { position: relative; height: 340vh; background: #f5efe8; }
+.macro .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.macro img { position: absolute; left: 0; top: 0; width: 1920px; max-width: none; height: 1080px; transform-origin: 0 0; will-change: transform; -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 72%, transparent 100%); mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 72%, transparent 100%); }
+.macro .t { position: absolute; inset-inline: 20px; text-align: center; opacity: 0; pointer-events: none; }
+.macro .t b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(32px, 4.6vw, 64px); line-height: 1.08; letter-spacing: -.02em; }
+.macro .t span { display: block; margin-top: 10px; font-size: 18px; }
+.macro .t1 { top: 12vh; color: var(--ink); }
+.macro .t1 span { color: var(--muted); }
+.macro .t2, .macro .t3 { bottom: 12vh; color: #fffaf4; text-shadow: 0 2px 24px rgba(10, 14, 30, .55); }
 .lifeg { columns: 3 260px; column-gap: 14px; margin-top: 56px; }
 .lifeg figure { break-inside: avoid; margin: 0 0 14px; border-radius: var(--radius); overflow: hidden; background: var(--paper-2); position: relative; }
 .lifeg img, .lifeg video { display: block; width: 100%; height: auto; }
@@ -347,17 +356,17 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
 
 <main id="top">
   <!-- 1. Reel: the real pouch turns as you scroll -->
-  <section class="reel" id="reel" aria-label="פאוץ' שוקולד מבריק, מסתובב בגלילה">
+  <section class="reel" id="reel" aria-label="פאוץ' שמנת עם שרשרת זהב, מסתובב בגלילה">
     <div class="stage">
       <canvas id="reelCv" aria-hidden="true"></canvas>
       <div class="intro">
         <h1><span class="mark" aria-label="222"><span>2</span><span>2</span><span>2</span></span><span class="tagline">Handmade by Oriya Ohayon</span><span class="line">תיקים סרוגים ביד. אין שניים זהים.</span></h1>
         <div class="hero-actions"><a class="btn" href="https://ig.me/m/222bags_" target="_blank" rel="noopener">להזמין באינסטגרם</a><a class="link" href="#lineup">לראות את הדגמים</a></div>
       </div>
-      <div class="cap r" data-at="0.18"><b>סאטן מבריק.</b><span>חוט שתופס את האור מכל זווית.</span></div>
+      <div class="cap r" data-at="0.18"><b>שמנת ושרשרת זהב.</b><span>חוט עם ברק עדין שתופס את האור.</span></div>
       <div class="cap l" data-at="0.42"><b>עין אחרי עין.</b><span>כל תיק נסרג ביד, בלי מכונה.</span></div>
-      <div class="cap r" data-at="0.64"><b>פתח מקופל ורך.</b><span>נסגר בעדינות ונפתח ביד אחת.</span></div>
-      <div class="cap b" data-at="0.86"><b>פאוץ' · שוקולד מבריק</b><span>דגם קלאץ', בינוני או גדול.</span><span class="price">מ־₪260</span></div>
+      <div class="cap r" data-at="0.64"><b>מסגרת רכה.</b><span>נפתח ביד אחת ונסגר בעדינות.</span></div>
+      <div class="cap b" data-at="0.86"><b>פאוץ' · שמנת</b><span>דגם קלאץ', בינוני או גדול.</span><span class="price">מ־₪260</span></div>
       <div class="hint" id="reelHint">גללו כדי לסובב</div>
     </div>
   </section>
@@ -431,6 +440,15 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
   </section>
 
   <!-- 6. Fabrics -->
+  <section class="macro" id="macro" aria-labelledby="macroTitle">
+    <div class="stage">
+      <img id="macroImg" src="img/macro-navy.webp" alt="תיק דש נייבי סרוג מחוט טריקו, בתקריב על העיניים ועל הלוגו 222" width="1920" height="1080" loading="lazy">
+      <div class="t t1"><b id="macroTitle">תתקרבו.</b><span>גללו פנימה, אל תוך הסריגה.</span></div>
+      <div class="t t2"><b>עין אחרי עין.</b><span>חוט טריקו עבה, נמתח ונסגר ביד.</span></div>
+      <div class="t t3"><b>אלפי לולאות, אפס מכונות.</b><span>וכל תיק חתום ב־222.</span></div>
+    </div>
+  </section>
+
   <section class="band dark" id="fabrics">
     <div class="wrap center">
       <h2 class="h-lg">שלושה חוטים. אינסוף שילובים.</h2>
@@ -761,9 +779,22 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
     const W = cv.width, H = cv.height;
     const s = Math.min(W / img.naturalWidth, (H * 0.9) / img.naturalHeight) * st.zoom;
     const w = img.naturalWidth * s, h = img.naturalHeight * s;
-    ctx.fillStyle = "#f8f1ea";
+    ctx.fillStyle = "#f2ece4";
     ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(img, (W - w) / 2, (H - h) / 2 + H * st.y, w, h);
+    const x = (W - w) / 2, y = (H - h) / 2 + H * st.y;
+    ctx.drawImage(img, x, y, w, h);
+    // Feather the frame's edges into the page so its rectangle never shows.
+    const f = Math.min(w, h) * 0.12;
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [
+      [x, 0, x + f, 0, x - 1, y - 1, f, h + 2], [x + w, 0, x + w - f, 0, x + w - f, y - 1, f + 1, h + 2],
+      [0, y, 0, y + f, x - 1, y - 1, w + 2, f], [0, y + h, 0, y + h - f, x - 1, y + h - f, w + 2, f + 1],
+    ]) {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, "rgba(242,236,228,1)");
+      g.addColorStop(1, "rgba(242,236,228,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(rx, ry, rw, rh);
+    }
   }
   addEventListener("resize", () => { fitCanvas(cv); draw(); });
   fitCanvas(cv);
@@ -780,6 +811,10 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
     st.zoom = z0 + (z1 - z0) * k;
     st.y = y0 + (y1 - y0) * k;
     if (!wide) st.y += (-0.08) * clamp01((p - 0.3) / 0.2);
+    // Push in on the stitches around the second caption, then pull back out.
+    const zK = Math.sin(Math.PI * clamp01((p - 0.3) / 0.28));
+    st.zoom *= 1 + (wide ? 0.9 : 0.35) * zK;
+    st.y += (wide ? 0.05 : -0.07) * zK;
     // Make room for the closing caption: the bag shrinks and lifts as it comes in.
     const bK = easeInOut(clamp01((p - 0.76) / 0.1));
     st.zoom *= 1 - (wide ? 0.3 : 0.12) * bK;
@@ -845,6 +880,45 @@ const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
     tl.fromTo(o, { n: 0 }, { n: +v.dataset.v, duration: 0.9, ease: "power2.out", onUpdate: () => (v.textContent = Math.round(o.n)) }, 0.35 + i * 0.12);
   });
   tl.from("#summark span", { yPercent: (i) => (i === 1 ? -120 : 120), opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.1 }, "-=.2");
+})();
+
+/* =========================================================
+   Macro: scroll pushes the camera from the whole bag into the stitches
+   ========================================================= */
+(function macro() {
+  const sec = document.getElementById("macro");
+  const img = document.getElementById("macroImg");
+  const [t1, t2, t3] = sec.querySelectorAll(".t");
+  const IW = 1920, IH = 1080;
+  const A = { x: 960, y: 360 }, B = { x: 1080, y: 720 }; // bag centre → stitches beside the logo
+  let W = 0, H = 0;
+  const size = () => { W = sec.querySelector(".stage").clientWidth; H = innerHeight; };
+  const fade = (p, a, b) => clamp01((p - a) / 0.07) * (1 - clamp01((p - b) / 0.07));
+  function apply(p) {
+    const s0 = Math.min(W / 1150, H / 1500);
+    const s1 = Math.max(W / (W < 700 ? 300 : 460), H / 420);
+    const k = easeInOut(clamp01((p - 0.08) / 0.8));
+    const s = s0 * Math.pow(s1 / s0, k);
+    const fx = A.x + (B.x - A.x) * k, fy = A.y + (B.y - A.y) * k;
+    img.style.transform = `translate(${W / 2 - fx * s}px, ${H / 2 - fy * s}px) scale(${s})`;
+    t1.style.opacity = 1 - clamp01((p - 0.16) / 0.08);
+    t2.style.opacity = fade(p, 0.44, 0.68);
+    t3.style.opacity = clamp01((p - 0.78) / 0.07);
+  }
+  const progress = () => clamp01(-sec.getBoundingClientRect().top / (sec.offsetHeight - innerHeight));
+  size();
+  if (reduce) { apply(0.6); t2.style.opacity = 1; return; }
+  let cur = progress(), target = cur, running = false;
+  const loop = () => {
+    cur += (target - cur) * 0.16;
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    apply(cur);
+    running = cur !== target;
+    if (running) requestAnimationFrame(loop);
+  };
+  addEventListener("scroll", () => { target = progress(); if (!running) { running = true; requestAnimationFrame(loop); } }, { passive: true });
+  addEventListener("resize", () => { size(); apply(cur); });
+  apply(cur);
 })();
 
 /* =========================================================
