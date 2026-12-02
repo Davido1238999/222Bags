@@ -241,12 +241,20 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .item.hide { display: none; }
 
 /* ---------- Detail sheet ---------- */
+.lifeg { columns: 3 260px; column-gap: 14px; margin-top: 56px; }
+.lifeg figure { break-inside: avoid; margin: 0 0 14px; border-radius: var(--radius); overflow: hidden; background: var(--paper-2); position: relative; }
+.lifeg img, .lifeg video { display: block; width: 100%; height: auto; }
+.lifeg figcaption { position: absolute; inset-inline-start: 12px; bottom: 12px; padding: 6px 12px; border-radius: 99px; background: rgba(248, 241, 234, .9); color: var(--ink); font-size: 14px; }
+.item .ph.studio { background: #f6f1ea; }
+.item .ph.studio img { object-fit: cover; }
 .lbwrap { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(23, 17, 13, .5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .lbwrap[hidden] { display: none; }
 .lb { position: relative; width: min(1000px, 100%); max-height: calc(100vh - 32px); border-radius: 30px; background: var(--card); overflow: auto; }
 .lb .in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .lb .pic { position: relative; background: var(--paper); min-height: 420px; }
 .lb .pic img { width: 100%; height: 100%; object-fit: cover; }
+.lb .pic.studio { background: #f6f1ea; }
+.lb .pic.studio img { object-fit: cover; }
 .lb .pic.has-spin img { visibility: hidden; }
 .lbspin { position: absolute; inset: 0; background: var(--paper); cursor: grab; touch-action: pan-y; }
 .lbspin .spin-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -444,6 +452,29 @@ h1, h2, h3, .h-xl, .h-lg, .reel .intro h1, .reel .cap b, .story p.big, .gem .ch,
     </div>
   </section>
 
+  <!-- 6b. Worn -->
+  <section class="band" id="worn" aria-labelledby="wornTitle">
+    <div class="wrap">
+      <div class="center">
+        <h2 class="h-lg" id="wornTitle">בחוץ, על הכתף.</h2>
+        <p class="sub">התיקים של 222 אצל מי שכבר הזמינה.</p>
+      </div>
+      <div class="lifeg">
+        <figure><img src="img/life-cream-street.webp" alt="פאוץ' סרוג בצבע שמנת עם תליון 222 מזהב" loading="lazy" width="709" height="1100"></figure>
+        <figure><video src="video/wallet.mp4" poster="video/wallet-poster.webp" muted autoplay loop playsinline preload="none" width="464" height="832" aria-label="תיק דש שחור וארנק סרוג שחור"></video><figcaption>ארנק · ₪100</figcaption></figure>
+        <figure><img src="img/life-trio.webp" alt="שלושה פאוצ'ים סרוגים: חום, אפור־מוקה ושמנת" loading="lazy" width="826" height="1100"></figure>
+        <figure><img src="img/life-black-sofa.webp" alt="תיק דש שחור עם לוגו 222 על ספה" loading="lazy" width="825" height="1100"></figure>
+        <figure><img src="img/life-sky-worn.webp" alt="פאוץ' סאטן תכלת על הכתף" loading="lazy" width="1100" height="1076"></figure>
+        <figure><img src="img/life-taupe-worn.webp" alt="תיק דש אפור־מוקה על הכתף" loading="lazy" width="877" height="1100"></figure>
+        <figure><img src="img/src/flap-taupe.webp" alt="תיק דש אפור־מוקה עם לוגו 222 מזהב" loading="lazy" width="930" height="1020"></figure>
+        <figure><img src="img/life-mini-stripes.webp" alt="תיק מיני סרוג עם ידית" loading="lazy" width="934" height="1100"></figure>
+        <figure><img src="img/life-black-bench.webp" alt="תיק דש שחור על ספסל" loading="lazy" width="836" height="1100"></figure>
+        <figure><img src="img/life-taupe-card.webp" alt="תיק דש אפור־מוקה עם כרטיס תודה" loading="lazy" width="870" height="1100"></figure>
+        <figure><img src="img/life-black-sink.webp" alt="תיק דש שחור" loading="lazy" width="806" height="1100"></figure>
+      </div>
+    </div>
+  </section>
+
   <!-- 7. Prices -->
   <section class="band alt" id="prices">
     <div class="wrap">
@@ -590,6 +621,11 @@ const ITEMS = [
   { img: "flap-silver", type: "flap", color: "אפור כסוף", c: "#a8a7a4" },
   { img: "woven-chocolate", type: "woven", color: "שוקולד", c: "#4b3426" },
   { img: "flap-champagne", type: "flap", color: "שמפניה מטאלי", c: "#c4a77a" },
+  { img: "flap-black", type: "flap", color: "שחור", c: "#16130f", studio: true },
+  { img: "pouch-cream-charm", type: "pouch", color: "שמנת עם תליון זהב", c: "#e8dcc4", studio: true },
+  { img: "pouch-brown", type: "pouch", color: "חום", c: "#4a3a2e", studio: true },
+  { img: "pouch-taupe", type: "pouch", color: "אפור־מוקה", c: "#7d6e62", studio: true },
+  { img: "pouch-sky", type: "pouch", color: "תכלת סאטן", c: "#a9bfd8", studio: true },
 ];
 const LINEUP = [
   { model: "rect", variants: ["flap-gold", "flap-champagne", "flap-navy", "flap-silver", "woven-cream", "woven-chocolate"] },
@@ -874,7 +910,7 @@ const filters = document.getElementById("filters");
     b.className = "item";
     b.dataset.model = T.model;
     b.style.setProperty("--c", it.c);
-    b.innerHTML = `<div class="ph${n ? " spin" : ""}"><img src="${n ? `turntable/${it.img}/00.webp` : `img/thumb/${it.img}.webp`}" alt="${T.name} סרוג בצבע ${it.color}" loading="lazy">${n ? '<span class="b360">360°</span>' : ""}</div>
+    b.innerHTML = `<div class="ph${n ? " spin" : it.studio ? " studio" : ""}"><img src="${n ? `turntable/${it.img}/00.webp` : it.studio ? `img/studio/${it.img}.webp` : `img/thumb/${it.img}.webp`}" alt="${T.name} סרוג בצבע ${it.color}" loading="lazy">${n ? '<span class="b360">360°</span>' : ""}</div>
       <div class="meta"><h3>${T.name}</h3><small><i aria-hidden="true"></i>${it.color}</small><span class="price">${fromPrice(T.model)}</span></div>`;
     if (n) {
       const ph = b.querySelector(".ph");
@@ -907,7 +943,7 @@ function openItem(it) {
   const T = TYPES[it.type];
   const M = MODELS[T.model];
   const img = document.getElementById("lbImg");
-  img.src = `img/${it.img}.webp`;
+  img.src = it.studio ? `img/studio/${it.img}.webp` : `img/${it.img}.webp`;
   img.alt = `${T.name} בצבע ${it.color}`;
   document.getElementById("lbEn").textContent = M.en;
   document.getElementById("lbTitle").textContent = T.name;
@@ -920,6 +956,7 @@ function openItem(it) {
   const pic = lb.querySelector(".pic");
   pic.querySelector(".lbspin")?.remove();
   pic.classList.toggle("has-spin", !!SPINS[it.img]);
+  pic.classList.toggle("studio", !!it.studio);
   if (SPINS[it.img]) {
     const host = document.createElement("div");
     host.className = "lbspin";
